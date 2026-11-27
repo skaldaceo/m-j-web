@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrační údaje | SimpleFit Gear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-[#0b0f14] text-white min-h-screen font-sans flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
+
+    <!-- HLAVIČKA / NAVBAR (stejná jako Moje objednávky a Reklamace) -->
+    <header class="border-b border-gray-800 bg-[#11161d]/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-3 text-cyan-400 font-extrabold text-xl tracking-wide">
+                <img src="logo.jpeg" alt="SimpleFit Gear" class="w-9 h-9 rounded-lg object-cover border border-cyan-500/30">
+                <span>SimpleFit <span class="text-white">Gear</span></span>
+            </a>
+            <a href="index.html" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs sm:text-sm rounded-xl font-medium transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Zpět do obchodu
+            </a>
+        </div>
+    </header>
+
+    <!-- HLAVNÍ OBSAH -->
+    <main class="max-w-3xl mx-auto px-4 py-10 w-full flex-1">
+        
+        <!-- Zelené potvrzovací okno po uložení (skroluje se sem nahoru) -->
+        <div id="save-success-banner" class="hidden fade-in mb-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center justify-between shadow-[0_0_25px_rgba(16,185,129,0.18)]">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <span class="font-bold text-sm sm:text-base text-emerald-200">Vaše změny byly uloženy.</span>
+            </div>
+            <button type="button" onclick="document.getElementById('save-success-banner').classList.add('hidden')" class="text-emerald-400/70 hover:text-emerald-200 p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Nadpis sekce -->
+        <div class="border-b border-gray-800 pb-5 mb-8">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
+                <i class="fa-solid fa-user-gear text-cyan-400"></i> Registrační údaje
+            </h1>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1.5">Správa vašich kontaktních a doručovacích údajů pro rychlejší objednávky</p>
+        </div>
+
+        <!-- Načítání -->
+        <div id="loading-state" class="text-center py-12 text-gray-400">
+            <i class="fa-solid fa-spinner fa-spin text-cyan-400 text-2xl mb-3 block"></i>
+            Načítám vaše registrační údaje...
+        </div>
+
+        <!-- Stav pro nepřihlášeného uživatele -->
+        <div id="not-logged-in-state" class="hidden text-center py-12 bg-[#141921] border border-gray-800 rounded-2xl p-6">
+            <i class="fa-solid fa-user-lock text-4xl text-gray-600 mb-3 block"></i>
+            <h3 class="text-lg font-bold text-gray-300">Nejste přihlášeni</h3>
+            <p class="text-xs text-gray-500 mt-1 mb-4">Pro zobrazení a úpravu registračních údajů se prosím nejprve přihlaste ke svému účtu.</p>
+            <a href="index.html" class="inline-block px-5 py-2.5 bg-cyan-400 text-gray-950 font-bold text-xs rounded-xl">Přejít na hlavní stránku</a>
+        </div>
+
+        <!-- Formulář registračních údajů -->
+        <form id="profile-form" class="hidden bg-[#141921] border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+            
+            <!-- Uzamčené údaje (nelze upravovat) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pb-6 border-b border-gray-800/80">
+                <div class="space-y-2">
+                    <label for="reg_email" class="flex items-center justify-between text-xs font-semibold text-gray-400">
+                        <span>E-mailová adresa</span>
+                        <span class="text-[11px] text-gray-500 flex items-center gap-1"><i class="fa-solid fa-lock text-[10px]"></i> Nelze upravovat</span>
+                    </label>
+                    <input type="email" id="reg_email" readonly disabled
+                        class="w-full px-4 py-3 bg-[#0b0e13] border border-gray-800 rounded-xl text-gray-400 cursor-not-allowed select-none opacity-80">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="reg_phone" class="flex items-center justify-between text-xs font-semibold text-gray-400">
+                        <span>Telefonní číslo</span>
+                        <span class="text-[11px] text-gray-500 flex items-center gap-1"><i class="fa-solid fa-lock text-[10px]"></i> Nelze upravovat</span>
+                    </label>
+                    <input type="text" id="reg_phone" readonly disabled
+                        class="w-full px-4 py-3 bg-[#0b0e13] border border-gray-800 rounded-xl text-gray-400 cursor-not-allowed select-none opacity-80">
+                </div>
+            </div>
+
+            <!-- Editovatelné údaje -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="space-y-2">
+                    <label for="reg_name" class="block text-xs font-semibold text-gray-300">
+                        Jméno a příjmení <span class="text-cyan-400">*</span>
+                    </label>
+                    <input type="text" id="reg_name" required
+                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                        placeholder="Např. Martin Skalický">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="reg_address" class="block text-xs font-semibold text-gray-300">
+                        Ulice a číslo popisné <span class="text-cyan-400">*</span>
+                    </label>
+                    <input type="text" id="reg_address" required
+                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                        placeholder="Např. Sulanského 695/4">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="reg_city" class="block text-xs font-semibold text-gray-300">
+                        Město <span class="text-cyan-400">*</span>
+                    </label>
+                    <input type="text" id="reg_city" required
+                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                        placeholder="Např. Praha">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="reg_zip" class="block text-xs font-semibold text-gray-300">
+                        PSČ <span class="text-cyan-400">*</span>
+                    </label>
+                    <input type="text" id="reg_zip" required
+                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                        placeholder="Např. 14900">
+                </div>
+            </div>
+
+            <!-- 2 zaškrtávací políčka (podle vzoru Mironet) -->
+            <div class="pt-4 border-t border-gray-800/80 space-y-3.5">
+                <label class="flex items-start gap-3 cursor-pointer group">
+                    <input type="checkbox" id="consent_newsletter"
+                        class="mt-0.5 w-4 h-4 rounded text-cyan-500 bg-[#0e1218] border-gray-600 focus:ring-cyan-500 focus:ring-offset-gray-900 cursor-pointer">
+                    <span class="text-xs sm:text-sm text-gray-400 group-hover:text-gray-300 transition-colors">
+                        Přeji si na uvedený e-mail dostávat informace o akčních nabídkách a novinkách
+                    </span>
+                </label>
+
+                <label class="flex items-start gap-3 cursor-pointer group">
+                    <input type="checkbox" id="consent_gdpr" required
+                        class="mt-0.5 w-4 h-4 rounded text-cyan-500 bg-[#0e1218] border-gray-600 focus:ring-cyan-500 focus:ring-offset-gray-900 cursor-pointer">
+                    <span class="text-xs sm:text-sm text-gray-300 group-hover:text-white transition-colors">
+                        Souhlasím s obchodními podmínkami a se zpracováním osobních údajů. <span class="text-cyan-400 font-bold">*</span>
+                    </span>
+                </label>
+            </div>
+
+            <!-- Chybová hláška -->
+            <p id="save-error-text" class="hidden text-xs text-red-400 font-medium"></p>
+
+            <!-- Tlačítko Uložit změny -->
+            <div class="pt-2">
+                <button type="submit" id="save-btn"
+                    class="px-7 py-3.5 bg-cyan-400 hover:bg-cyan-300 text-gray-950 font-extrabold text-sm rounded-xl shadow-[0_0_20px_rgba(34,211,238,0.25)] transition-all inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Uložit změny</span>
+                </button>
+            </div>
+        </form>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
+        © 2026 SimpleFit Gear. Všechna práva vyhrazena.
+    </footer>
+
+    <script>
+        const SUPABASE_URL = 'https://rtqujirvdyzkdmxzvvfa.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentUserRecord = null;
+        let currentLocalStorageKey = null;
+        let currentLocalStorageObj = null;
+
+        // Zjistí e-mail a lokální objekt přihlášeného uživatele
+        async function detectLoggedInUser() {
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                if (user && user.email) {
+                    return user.email.trim().toLowerCase();
+                }
+            } catch (e) {}
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const val = localStorage.getItem(key);
+                if (!val) continue;
+
+                if (val.includes('@') && !val.startsWith('{') && !val.startsWith('[')) {
+                    return val.trim().toLowerCase();
+                }
+
+                if (val.startsWith('{')) {
+                    try {
+                        const parsed = JSON.parse(val);
+                        const email = parsed?.email || parsed?.user?.email || parsed?.currentSession?.user?.email;
+                        if (email && typeof email === 'string' && email.includes('@')) {
+                            currentLocalStorageKey = key;
+                            currentLocalStorageObj = parsed;
+                            return email.trim().toLowerCase();
+                        }
+                    } catch (e) {}
+                }
+            }
+            return '';
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loadingState = document.getElementById('loading-state');
+            const notLoggedInState = document.getElementById('not-logged-in-state');
+            const profileForm = document.getElementById('profile-form');
+            const saveErrorText = document.getElementById('save-error-text');
+            const saveBtn = document.getElementById('save-btn');
+            const successBanner = document.getElementById('save-success-banner');
+
+            const emailInput = document.getElementById('reg_email');
+            const phoneInput = document.getElementById('reg_phone');
+            const nameInput = document.getElementById('reg_name');
+            const addressInput = document.getElementById('reg_address');
+            const cityInput = document.getElementById('reg_city');
+            const zipInput = document.getElementById('reg_zip');
+
+            const userEmail = await detectLoggedInUser();
+
+            if (!userEmail) {
+                loadingState.classList.add('hidden');
+                notLoggedInState.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                // Načtení záznamu z tabulky fakturacni_udaje
+                const { data: rows, error } = await supabaseClient
+                    .from('fakturacni_udaje')
+                    .select('*');
+
+                if (error) throw error;
+
+                // Najdeme záznam podle e-mailu (podporuje různé názvy sloupce s e-mailem)
+                const matchedRow = (rows || []).find(r => {
+                    const rowEmail = r.email || r.customer_email || r.mail || '';
+                    return rowEmail.trim().toLowerCase() === userEmail;
+                });
+
+                loadingState.classList.add('hidden');
+                profileForm.classList.remove('hidden');
+
+                if (matchedRow) {
+                    currentUserRecord = matchedRow;
+                    emailInput.value = matchedRow.email || matchedRow.customer_email || userEmail;
+                    phoneInput.value = matchedRow.phone || matchedRow.telefon || matchedRow.customer_phone || '';
+                    nameInput.value = matchedRow.full_name || matchedRow.name || matchedRow.jmeno || matchedRow.customer_name || '';
+                    addressInput.value = matchedRow.address || matchedRow.ulice || matchedRow.street || matchedRow.delivery_address || '';
+                    cityInput.value = matchedRow.city || matchedRow.mesto || '';
+                    zipInput.value = matchedRow.zip || matchedRow.psc || matchedRow.postal_code || '';
+                } else {
+                    // Fallback z localStorage nebo z poslední objednávky, pokud ještě není řádek v tabulce
+                    emailInput.value = userEmail;
+                    if (currentLocalStorageObj) {
+                        phoneInput.value = currentLocalStorageObj.phone || currentLocalStorageObj.telefon || '';
+                        nameInput.value = currentLocalStorageObj.name || currentLocalStorageObj.full_name || '';
+                        addressInput.value = currentLocalStorageObj.address || currentLocalStorageObj.ulice || '';
+                        cityInput.value = currentLocalStorageObj.city || currentLocalStorageObj.mesto || '';
+                        zipInput.value = currentLocalStorageObj.zip || currentLocalStorageObj.psc || '';
+                    }
+                }
+
+            } catch (err) {
+                console.error('Chyba při načítání registračních údajů:', err);
+                loadingState.classList.add('hidden');
+                profileForm.classList.remove('hidden');
+                emailInput.value = userEmail;
+            }
+
+            // Uložení změn po odeslání formuláře
+            profileForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                saveErrorText.classList.add('hidden');
+                successBanner.classList.add('hidden');
+
+                const updatedName = nameInput.value.trim();
+                const updatedAddress = addressInput.value.trim();
+                const updatedCity = cityInput.value.trim();
+                const updatedZip = zipInput.value.trim();
+
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Ukládám...</span>';
+
+                try {
+                    if (currentUserRecord) {
+                        // Sestavení objektu pro update podle existujících názvů sloupců v DB
+                        const updatePayload = {};
+                        if ('full_name' in currentUserRecord) updatePayload.full_name = updatedName;
+                        if ('name' in currentUserRecord) updatePayload.name = updatedName;
+                        if ('jmeno' in currentUserRecord) updatePayload.jmeno = updatedName;
+                        if ('customer_name' in currentUserRecord) updatePayload.customer_name = updatedName;
+
+                        if ('address' in currentUserRecord) updatePayload.address = updatedAddress;
+                        if ('ulice' in currentUserRecord) updatePayload.ulice = updatedAddress;
+                        if ('street' in currentUserRecord) updatePayload.street = updatedAddress;
+
+                        if ('city' in currentUserRecord) updatePayload.city = updatedCity;
+                        if ('mesto' in currentUserRecord) updatePayload.mesto = updatedCity;
+
+                        if ('zip' in currentUserRecord) updatePayload.zip = updatedZip;
+                        if ('psc' in currentUserRecord) updatePayload.psc = updatedZip;
+                        if ('postal_code' in currentUserRecord) updatePayload.postal_code = updatedZip;
+
+                        // Zjištění primárního klíče řádku (id nebo email)
+                        const matchColumn = 'id' in currentUserRecord ? 'id' : ('email' in currentUserRecord ? 'email' : 'customer_email');
+                        const matchValue = currentUserRecord[matchColumn];
+
+                        const { error } = await supabaseClient
+                            .from('fakturacni_udaje')
+                            .update(updatePayload)
+                            .eq(matchColumn, matchValue);
+
+                        if (error) throw error;
+                    }
+
+                    // Aktualizace i v localStorage, aby se nové údaje hned propisovaly do košíku a profilu
+                    if (currentLocalStorageKey && currentLocalStorageObj) {
+                        currentLocalStorageObj.name = updatedName;
+                        currentLocalStorageObj.full_name = updatedName;
+                        currentLocalStorageObj.address = updatedAddress;
+                        currentLocalStorageObj.ulice = updatedAddress;
+                        currentLocalStorageObj.city = updatedCity;
+                        currentLocalStorageObj.mesto = updatedCity;
+                        currentLocalStorageObj.zip = updatedZip;
+                        currentLocalStorageObj.psc = updatedZip;
+                        localStorage.setItem(currentLocalStorageKey, JSON.stringify(currentLocalStorageObj));
+                    }
+
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Uložit změny</span>';
+
+                    // Odskrolování plynule nahoru a zobrazení zeleného potvrzení
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    successBanner.classList.remove('hidden');
+
+                } catch (err) {
+                    console.error('Chyba při ukládání změn:', err);
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Uložit změny</span>';
+                    saveErrorText.textContent = 'Nepodařilo se uložit změny do databáze: ' + err.message;
+                    saveErrorText.classList.remove('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
