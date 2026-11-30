@@ -6,7 +6,6 @@
     <title>Registrační údaje | SimpleFit Gear</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         .fade-in {
@@ -54,7 +53,7 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
                 <i class="fa-solid fa-user-gear text-cyan-400"></i> Registrační údaje
             </h1>
-            <p class="text-xs sm:text-sm text-gray-400 mt-1.5">Správa vašich kontaktních a doručovacích údajů pro rychlejší objednávky</p>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1.5">Správa vašich fakturačních a doručovacích údajů pro rychlejší objednávky</p>
         </div>
 
         <!-- Načítání -->
@@ -95,42 +94,102 @@
                 </div>
             </div>
 
-            <!-- Editovatelné údaje -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div class="space-y-2">
-                    <label for="reg_name" class="block text-xs font-semibold text-gray-300">
-                        Jméno a příjmení <span class="text-cyan-400">*</span>
-                    </label>
-                    <input type="text" id="reg_name" required
-                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
-                        placeholder="Např. Martin Skalický">
-                </div>
+            <!-- Fakturační údaje -->
+            <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-4">Fakturační údaje</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="space-y-2">
+                        <label for="reg_name" class="block text-xs font-semibold text-gray-300">
+                            Jméno a příjmení <span class="text-cyan-400">*</span>
+                        </label>
+                        <input type="text" id="reg_name" required
+                            class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                            placeholder="Např. Martin Skalický">
+                    </div>
 
-                <div class="space-y-2">
-                    <label for="reg_address" class="block text-xs font-semibold text-gray-300">
-                        Ulice a číslo popisné <span class="text-cyan-400">*</span>
-                    </label>
-                    <input type="text" id="reg_address" required
-                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
-                        placeholder="Např. Sulanského 695/4">
-                </div>
+                    <div class="space-y-2">
+                        <label for="reg_address" class="block text-xs font-semibold text-gray-300">
+                            Ulice a číslo popisné <span class="text-cyan-400">*</span>
+                        </label>
+                        <input type="text" id="reg_address" required
+                            class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                            placeholder="Např. Sulanského 695/4">
+                    </div>
 
-                <div class="space-y-2">
-                    <label for="reg_city" class="block text-xs font-semibold text-gray-300">
-                        Město <span class="text-cyan-400">*</span>
-                    </label>
-                    <input type="text" id="reg_city" required
-                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
-                        placeholder="Např. Praha">
-                </div>
+                    <div class="space-y-2">
+                        <label for="reg_city" class="block text-xs font-semibold text-gray-300">
+                            Město <span class="text-cyan-400">*</span>
+                        </label>
+                        <input type="text" id="reg_city" required
+                            class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                            placeholder="Např. Praha">
+                    </div>
 
-                <div class="space-y-2">
-                    <label for="reg_zip" class="block text-xs font-semibold text-gray-300">
-                        PSČ <span class="text-cyan-400">*</span>
-                    </label>
-                    <input type="text" id="reg_zip" required
-                        class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
-                        placeholder="Např. 14900">
+                    <div class="space-y-2">
+                        <label for="reg_zip" class="block text-xs font-semibold text-gray-300">
+                            PSČ <span class="text-cyan-400">*</span>
+                        </label>
+                        <input type="text" id="reg_zip" required
+                            class="w-full px-4 py-3 bg-[#0e1218] border border-gray-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                            placeholder="Např. 14900">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Přepínač: Dodací adresa je jiná než fakturační -->
+            <div class="pt-4 border-t border-gray-800/80 space-y-4">
+                <label class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0e1218] border border-gray-700/80 hover:border-cyan-500/40 cursor-pointer transition-colors select-none">
+                    <input type="checkbox" id="toggle_different_delivery"
+                        class="w-4 h-4 rounded text-cyan-500 bg-[#141921] border-gray-600 focus:ring-cyan-500 focus:ring-offset-gray-900 cursor-pointer">
+                    <span class="text-xs sm:text-sm font-semibold text-gray-200">
+                        Dodací adresa je jiná než adresa fakturační
+                    </span>
+                </label>
+
+                <!-- Rozbalovací blok pro jinou doručovací adresu -->
+                <div id="different-delivery-box" class="hidden fade-in p-5 rounded-xl bg-[#0e1218]/90 border border-cyan-500/25 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Doručovací adresa (příjemce)</h3>
+                        <span class="text-[11px] text-gray-500">Předvyplní se v košíku</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="del_name" class="block text-xs font-semibold text-gray-300">
+                                Jméno a příjmení příjemce <span class="text-cyan-400">*</span>
+                            </label>
+                            <input type="text" id="del_name"
+                                class="w-full px-4 py-2.5 bg-[#141921] border border-gray-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400"
+                                placeholder="Např. Kristýna Vávrová">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="del_address" class="block text-xs font-semibold text-gray-300">
+                                Ulice a číslo popisné <span class="text-cyan-400">*</span>
+                            </label>
+                            <input type="text" id="del_address"
+                                class="w-full px-4 py-2.5 bg-[#141921] border border-gray-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400"
+                                placeholder="Např. Opatovská 123">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="del_city" class="block text-xs font-semibold text-gray-300">
+                                Město <span class="text-cyan-400">*</span>
+                            </label>
+                            <input type="text" id="del_city"
+                                class="w-full px-4 py-2.5 bg-[#141921] border border-gray-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400"
+                                placeholder="Např. Praha">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="del_zip" class="block text-xs font-semibold text-gray-300">
+                                PSČ <span class="text-cyan-400">*</span>
+                            </label>
+                            <input type="text" id="del_zip"
+                                class="w-full px-4 py-2.5 bg-[#141921] border border-gray-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-cyan-400"
+                                placeholder="Např. 14900">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -182,7 +241,6 @@
         let currentLocalStorageKey = null;
         let currentLocalStorageObj = null;
 
-        // Pomocná funkce pro složení jména a příjmení ze všech možných názvů sloupců
         function extractFullName(obj) {
             if (!obj) return '';
             if (obj.full_name) return obj.full_name.trim();
@@ -197,7 +255,6 @@
             return first || last || '';
         }
 
-        // Zjistí e-mail a lokální objekt přihlášeného uživatele
         async function detectLoggedInUser() {
             try {
                 const { data: { user } } = await supabaseClient.auth.getUser();
@@ -230,6 +287,18 @@
             return '';
         }
 
+        function setDeliveryBoxVisibility(isChecked) {
+            const box = document.getElementById('different-delivery-box');
+            const fields = ['del_name', 'del_address', 'del_city', 'del_zip'];
+            if (isChecked) {
+                box.classList.remove('hidden');
+                fields.forEach(id => document.getElementById(id).required = true);
+            } else {
+                box.classList.add('hidden');
+                fields.forEach(id => document.getElementById(id).required = false);
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             const loadingState = document.getElementById('loading-state');
             const notLoggedInState = document.getElementById('not-logged-in-state');
@@ -244,6 +313,16 @@
             const addressInput = document.getElementById('reg_address');
             const cityInput = document.getElementById('reg_city');
             const zipInput = document.getElementById('reg_zip');
+
+            const toggleDelivery = document.getElementById('toggle_different_delivery');
+            const delNameInput = document.getElementById('del_name');
+            const delAddressInput = document.getElementById('del_address');
+            const delCityInput = document.getElementById('del_city');
+            const delZipInput = document.getElementById('del_zip');
+
+            toggleDelivery.addEventListener('change', (e) => {
+                setDeliveryBoxVisibility(e.target.checked);
+            });
 
             const userEmail = await detectLoggedInUser();
 
@@ -273,7 +352,6 @@
                     emailInput.value = matchedRow.email || matchedRow.customer_email || userEmail;
                     phoneInput.value = matchedRow.phone || matchedRow.telefon || matchedRow.customer_phone || '';
                     
-                    // Složí jméno + příjmení z databáze (případně doplní z localStorage, pokud v DB příjmení chybí)
                     let fullName = extractFullName(matchedRow);
                     if (fullName && !fullName.includes(' ') && currentLocalStorageObj) {
                         const localFull = extractFullName(currentLocalStorageObj);
@@ -281,9 +359,20 @@
                     }
                     nameInput.value = fullName;
 
-                    addressInput.value = matchedRow.address || matchedRow.ulice || matchedRow.street || matchedRow.delivery_address || '';
+                    addressInput.value = matchedRow.address || matchedRow.ulice || matchedRow.street || '';
                     cityInput.value = matchedRow.city || matchedRow.mesto || '';
                     zipInput.value = matchedRow.zip || matchedRow.psc || matchedRow.postal_code || '';
+
+                    // Načtení jiné doručovací adresy, pokud je v DB uložena
+                    const hasDiff = Boolean(matchedRow.has_different_delivery && (matchedRow.delivery_address || matchedRow.delivery_name));
+                    toggleDelivery.checked = hasDiff;
+                    setDeliveryBoxVisibility(hasDiff);
+                    if (hasDiff) {
+                        delNameInput.value = matchedRow.delivery_name || '';
+                        delAddressInput.value = matchedRow.delivery_address || '';
+                        delCityInput.value = matchedRow.delivery_city || '';
+                        delZipInput.value = matchedRow.delivery_zip || '';
+                    }
                 } else {
                     emailInput.value = userEmail;
                     if (currentLocalStorageObj) {
@@ -292,6 +381,16 @@
                         addressInput.value = currentLocalStorageObj.address || currentLocalStorageObj.ulice || '';
                         cityInput.value = currentLocalStorageObj.city || currentLocalStorageObj.mesto || '';
                         zipInput.value = currentLocalStorageObj.zip || currentLocalStorageObj.psc || '';
+
+                        const hasDiff = Boolean(currentLocalStorageObj.has_different_delivery && currentLocalStorageObj.delivery_address);
+                        toggleDelivery.checked = hasDiff;
+                        setDeliveryBoxVisibility(hasDiff);
+                        if (hasDiff) {
+                            delNameInput.value = currentLocalStorageObj.delivery_name || '';
+                            delAddressInput.value = currentLocalStorageObj.delivery_address || '';
+                            delCityInput.value = currentLocalStorageObj.delivery_city || '';
+                            delZipInput.value = currentLocalStorageObj.delivery_zip || '';
+                        }
                     }
                 }
 
@@ -300,19 +399,15 @@
                 loadingState.classList.add('hidden');
                 profileForm.classList.remove('hidden');
                 emailInput.value = userEmail;
-                if (currentLocalStorageObj) {
-                    nameInput.value = extractFullName(currentLocalStorageObj);
-                }
             }
 
-            // Uložení změn po odeslání formuláře
+            // Uložení změn
             profileForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 saveErrorText.classList.add('hidden');
                 successBanner.classList.add('hidden');
 
                 const updatedFullName = nameInput.value.trim();
-                // Rozdělení na křestní jméno a příjmení pro databázové sloupce
                 const nameParts = updatedFullName.split(/\s+/);
                 const firstName = nameParts[0] || '';
                 const lastName = nameParts.slice(1).join(' ') || '';
@@ -321,14 +416,25 @@
                 const updatedCity = cityInput.value.trim();
                 const updatedZip = zipInput.value.trim();
 
+                const hasDifferentDelivery = toggleDelivery.checked;
+                const updatedDelName = hasDifferentDelivery ? delNameInput.value.trim() : '';
+                const updatedDelAddress = hasDifferentDelivery ? delAddressInput.value.trim() : '';
+                const updatedDelCity = hasDifferentDelivery ? delCityInput.value.trim() : '';
+                const updatedDelZip = hasDifferentDelivery ? delZipInput.value.trim() : '';
+
                 saveBtn.disabled = true;
                 saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Ukládám...</span>';
 
                 try {
                     if (currentUserRecord) {
-                        const updatePayload = {};
-                        
-                        // Pokud má tabulka zvlášť sloupec pro příjmení, rozdělíme je; jinak uložíme celé jméno
+                        const updatePayload = {
+                            has_different_delivery: hasDifferentDelivery,
+                            delivery_name: updatedDelName || null,
+                            delivery_address: updatedDelAddress || null,
+                            delivery_city: updatedDelCity || null,
+                            delivery_zip: updatedDelZip || null
+                        };
+
                         const hasSeparateLastName = ('surname' in currentUserRecord) || ('last_name' in currentUserRecord) || ('prijmeni' in currentUserRecord);
 
                         if ('full_name' in currentUserRecord) updatePayload.full_name = updatedFullName;
@@ -364,7 +470,7 @@
                         if (error) throw error;
                     }
 
-                    // Aktualizace i v localStorage
+                    // Aktualizace v localStorage pro okamžité propsání do košíku
                     if (currentLocalStorageKey && currentLocalStorageObj) {
                         if ('surname' in currentLocalStorageObj || 'last_name' in currentLocalStorageObj || 'prijmeni' in currentLocalStorageObj) {
                             currentLocalStorageObj.name = firstName;
@@ -382,6 +488,13 @@
                         currentLocalStorageObj.mesto = updatedCity;
                         currentLocalStorageObj.zip = updatedZip;
                         currentLocalStorageObj.psc = updatedZip;
+
+                        currentLocalStorageObj.has_different_delivery = hasDifferentDelivery;
+                        currentLocalStorageObj.delivery_name = updatedDelName;
+                        currentLocalStorageObj.delivery_address = updatedDelAddress;
+                        currentLocalStorageObj.delivery_city = updatedDelCity;
+                        currentLocalStorageObj.delivery_zip = updatedDelZip;
+
                         localStorage.setItem(currentLocalStorageKey, JSON.stringify(currentLocalStorageObj));
                     }
 
