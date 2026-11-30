@@ -20,7 +20,7 @@
 </head>
 <body class="bg-[#0b0f14] text-white min-h-screen font-sans flex flex-col justify-between selection:bg-cyan-500 selection:text-white">
 
-    <!-- HLAVIČKA / NAVBAR (stejná jako Moje objednávky a Reklamace) -->
+    <!-- HLAVIČKA / NAVBAR -->
     <header class="border-b border-gray-800 bg-[#11161d]/80 backdrop-blur-md sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="index.html" class="flex items-center space-x-3 text-cyan-400 font-extrabold text-xl tracking-wide">
@@ -36,7 +36,7 @@
     <!-- HLAVNÍ OBSAH -->
     <main class="max-w-3xl mx-auto px-4 py-10 w-full flex-1">
         
-        <!-- Zelené potvrzovací okno po uložení (skroluje se sem nahoru) -->
+        <!-- Zelené potvrzovací okno po uložení -->
         <div id="save-success-banner" class="hidden fade-in mb-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center justify-between shadow-[0_0_25px_rgba(16,185,129,0.18)]">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 flex-shrink-0">
@@ -134,7 +134,7 @@
                 </div>
             </div>
 
-            <!-- 2 zaškrtávací políčka (podle vzoru Mironet) -->
+            <!-- 2 zaškrtávací políčka -->
             <div class="pt-4 border-t border-gray-800/80 space-y-3.5">
                 <label class="flex items-start gap-3 cursor-pointer group">
                     <input type="checkbox" id="consent_newsletter"
@@ -181,6 +181,21 @@
         let currentUserRecord = null;
         let currentLocalStorageKey = null;
         let currentLocalStorageObj = null;
+
+        // Pomocná funkce pro složení jména a příjmení ze všech možných názvů sloupců
+        function extractFullName(obj) {
+            if (!obj) return '';
+            if (obj.full_name) return obj.full_name.trim();
+            if (obj.customer_name) return obj.customer_name.trim();
+
+            const first = (obj.first_name || obj.firstName || obj.name || obj.jmeno || '').trim();
+            const last = (obj.last_name || obj.lastName || obj.surname || obj.prijmeni || '').trim();
+
+            if (first && last && !first.toLowerCase().includes(last.toLowerCase())) {
+                return `${first} ${last}`;
+            }
+            return first || last || '';
+        }
 
         // Zjistí e-mail a lokální objekt přihlášeného uživatele
         async function detectLoggedInUser() {
@@ -239,14 +254,12 @@
             }
 
             try {
-                // Načtení záznamu z tabulky fakturacni_udaje
                 const { data: rows, error } = await supabaseClient
                     .from('fakturacni_udaje')
                     .select('*');
 
                 if (error) throw error;
 
-                // Najdeme záznam podle e-mailu (podporuje různé názvy sloupce s e-mailem)
                 const matchedRow = (rows || []).find(r => {
                     const rowEmail = r.email || r.customer_email || r.mail || '';
                     return rowEmail.trim().toLowerCase() === userEmail;
@@ -259,16 +272,23 @@
                     currentUserRecord = matchedRow;
                     emailInput.value = matchedRow.email || matchedRow.customer_email || userEmail;
                     phoneInput.value = matchedRow.phone || matchedRow.telefon || matchedRow.customer_phone || '';
-                    nameInput.value = matchedRow.full_name || matchedRow.name || matchedRow.jmeno || matchedRow.customer_name || '';
+                    
+                    // Složí jméno + příjmení z databáze (případně doplní z localStorage, pokud v DB příjmení chybí)
+                    let fullName = extractFullName(matchedRow);
+                    if (fullName && !fullName.includes(' ') && currentLocalStorageObj) {
+                        const localFull = extractFullName(currentLocalStorageObj);
+                        if (localFull.includes(' ')) fullName = localFull;
+                    }
+                    nameInput.value = fullName;
+
                     addressInput.value = matchedRow.address || matchedRow.ulice || matchedRow.street || matchedRow.delivery_address || '';
                     cityInput.value = matchedRow.city || matchedRow.mesto || '';
                     zipInput.value = matchedRow.zip || matchedRow.psc || matchedRow.postal_code || '';
                 } else {
-                    // Fallback z localStorage nebo z poslední objednávky, pokud ještě není řádek v tabulce
                     emailInput.value = userEmail;
                     if (currentLocalStorageObj) {
                         phoneInput.value = currentLocalStorageObj.phone || currentLocalStorageObj.telefon || '';
-                        nameInput.value = currentLocalStorageObj.name || currentLocalStorageObj.full_name || '';
+                        nameInput.value = extractFullName(currentLocalStorageObj);
                         addressInput.value = currentLocalStorageObj.address || currentLocalStorageObj.ulice || '';
                         cityInput.value = currentLocalStorageObj.city || currentLocalStorageObj.mesto || '';
                         zipInput.value = currentLocalStorageObj.zip || currentLocalStorageObj.psc || '';
@@ -280,6 +300,9 @@
                 loadingState.classList.add('hidden');
                 profileForm.classList.remove('hidden');
                 emailInput.value = userEmail;
+                if (currentLocalStorageObj) {
+                    nameInput.value = extractFullName(currentLocalStorageObj);
+                }
             }
 
             // Uložení změn po odeslání formuláře
@@ -288,7 +311,12 @@
                 saveErrorText.classList.add('hidden');
                 successBanner.classList.add('hidden');
 
-                const updatedName = nameInput.value.trim();
+                const updatedFullName = nameInput.value.trim();
+                // Rozdělení na křestní jméno a příjmení pro databázové sloupce
+                const nameParts = updatedFullName.split(/\s+/);
+                const firstName = nameParts[0] || '';
+                const lastName = nameParts.slice(1).join(' ') || '';
+
                 const updatedAddress = addressInput.value.trim();
                 const updatedCity = cityInput.value.trim();
                 const updatedZip = zipInput.value.trim();
@@ -298,12 +326,21 @@
 
                 try {
                     if (currentUserRecord) {
-                        // Sestavení objektu pro update podle existujících názvů sloupců v DB
                         const updatePayload = {};
-                        if ('full_name' in currentUserRecord) updatePayload.full_name = updatedName;
-                        if ('name' in currentUserRecord) updatePayload.name = updatedName;
-                        if ('jmeno' in currentUserRecord) updatePayload.jmeno = updatedName;
-                        if ('customer_name' in currentUserRecord) updatePayload.customer_name = updatedName;
+                        
+                        // Pokud má tabulka zvlášť sloupec pro příjmení, rozdělíme je; jinak uložíme celé jméno
+                        const hasSeparateLastName = ('surname' in currentUserRecord) || ('last_name' in currentUserRecord) || ('prijmeni' in currentUserRecord);
+
+                        if ('full_name' in currentUserRecord) updatePayload.full_name = updatedFullName;
+                        if ('customer_name' in currentUserRecord) updatePayload.customer_name = updatedFullName;
+
+                        if ('name' in currentUserRecord) updatePayload.name = hasSeparateLastName ? firstName : updatedFullName;
+                        if ('jmeno' in currentUserRecord) updatePayload.jmeno = hasSeparateLastName ? firstName : updatedFullName;
+                        if ('first_name' in currentUserRecord) updatePayload.first_name = firstName;
+
+                        if ('surname' in currentUserRecord) updatePayload.surname = lastName;
+                        if ('last_name' in currentUserRecord) updatePayload.last_name = lastName;
+                        if ('prijmeni' in currentUserRecord) updatePayload.prijmeni = lastName;
 
                         if ('address' in currentUserRecord) updatePayload.address = updatedAddress;
                         if ('ulice' in currentUserRecord) updatePayload.ulice = updatedAddress;
@@ -316,7 +353,6 @@
                         if ('psc' in currentUserRecord) updatePayload.psc = updatedZip;
                         if ('postal_code' in currentUserRecord) updatePayload.postal_code = updatedZip;
 
-                        // Zjištění primárního klíče řádku (id nebo email)
                         const matchColumn = 'id' in currentUserRecord ? 'id' : ('email' in currentUserRecord ? 'email' : 'customer_email');
                         const matchValue = currentUserRecord[matchColumn];
 
@@ -328,10 +364,18 @@
                         if (error) throw error;
                     }
 
-                    // Aktualizace i v localStorage, aby se nové údaje hned propisovaly do košíku a profilu
+                    // Aktualizace i v localStorage
                     if (currentLocalStorageKey && currentLocalStorageObj) {
-                        currentLocalStorageObj.name = updatedName;
-                        currentLocalStorageObj.full_name = updatedName;
+                        if ('surname' in currentLocalStorageObj || 'last_name' in currentLocalStorageObj || 'prijmeni' in currentLocalStorageObj) {
+                            currentLocalStorageObj.name = firstName;
+                            currentLocalStorageObj.jmeno = firstName;
+                            currentLocalStorageObj.surname = lastName;
+                            currentLocalStorageObj.last_name = lastName;
+                            currentLocalStorageObj.prijmeni = lastName;
+                        } else {
+                            currentLocalStorageObj.name = updatedFullName;
+                        }
+                        currentLocalStorageObj.full_name = updatedFullName;
                         currentLocalStorageObj.address = updatedAddress;
                         currentLocalStorageObj.ulice = updatedAddress;
                         currentLocalStorageObj.city = updatedCity;
@@ -344,7 +388,6 @@
                     saveBtn.disabled = false;
                     saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Uložit změny</span>';
 
-                    // Odskrolování plynule nahoru a zobrazení zeleného potvrzení
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     successBanner.classList.remove('hidden');
 
