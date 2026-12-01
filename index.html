@@ -794,6 +794,11 @@ if (btnRegistrovat) {
     const heslo = document.getElementById('reg-pwd').value;
     const predvolba = document.getElementById('reg-predvolba').value;
     const telefonCislo = document.getElementById('reg-telefon').value;
+    const cistaCisla = telefonCislo.replace(/\D/g, '');
+if (cistaCisla.length !== 9) {
+    alert('Zadejte prosím platné telefonní číslo o délce 9 číslic (např. 777 777 777).');
+    return;
+}
     const telefon = predvolba + ' ' + telefonCislo;
     const firma = document.getElementById('reg-firma').value;
     const ulice = document.getElementById('reg-ulice').value;
