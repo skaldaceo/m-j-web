@@ -541,16 +541,24 @@
   </select>
   <input type="tel" id="reg-telefon" maxlength="11" inputmode="numeric" placeholder="Telefonní číslo" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
 </div>
-                        <!-- Heslo s validací -->
-                        <div>
-                            <input type="password" id="reg-pwd" onkeyup="checkPassword()" placeholder="Heslo" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
-                            <p id="pwd-req" class="text-xs text-gray-500 mt-1">Min. 8 znaků, 1 velké písmeno, 1 číslice</p>
-                        </div>
-                        <div>
-                            <input type="password" id="reg-pwd-2" onkeyup="checkPasswordMatch()" placeholder="Heslo pro ověření" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
-                            <p id="pwd-match" class="text-xs text-red-500 mt-1 hidden font-semibold">Hesla se neshodují!</p>
-                        </div>
+                        <!-- Heslo s validaci -->
+                <div>
+                    <div class="relative">
+                        <input type="password" id="reg-pwd" onkeyup="checkPassword()" placeholder="Heslo" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 pl-3 pr-10 text-white focus:border-cyan-400 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('reg-pwd', this)" aria-label="Zobrazit heslo" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-cyan-400 transition-colors">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
                     </div>
+                    <p id="pwd-req" class="text-xs text-gray-500 mt-1">Min. 8 znaků, 1 velké písmeno, 1 číslice</p>
+                </div>
+                <div>
+                    <div class="relative">
+                        <input type="password" id="reg-pwd-2" onkeyup="checkPasswordMatch()" placeholder="Heslo pro overeni" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 pl-3 pr-10 text-white focus:border-cyan-400 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('reg-pwd-2', this)" aria-label="Zobrazit heslo pro ověření" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-cyan-400 transition-colors">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                    <p id="pwd-match" class="text-xs text-red-500 mt-1 hidden font-semibold">Hesla se neshodují!</p>
                 </div>
 
                 <!-- Fakturační údaje -->
