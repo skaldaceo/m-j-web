@@ -52,14 +52,14 @@
                     
                     <!-- Dropdown Produkty -->
                     <div class="relative dropdown py-6">
-                        <a href="produkty.html" class="text-cyan-400 font-medium transition-colors flex items-center">
+                        <a href="produkty.html" onclick="openSubcategory('all'); return false;" class="text-cyan-400 font-medium transition-colors flex items-center">
                             Produkty <i class="fa-solid fa-chevron-down text-[10px] ml-1.5 mt-0.5"></i>
                         </a>
                         <div class="dropdown-content absolute left-0 mt-2 w-48 bg-[#1a1d24] border border-gray-800 rounded-lg shadow-xl overflow-hidden z-50">
-                            <a href="#katalog" onclick="filterByCategory('fitness'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Fitness výbava</a>
-                            <a href="#katalog" onclick="filterByCategory('sluchatka'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Sluchátka</a>
-                            <a href="#katalog" onclick="filterByCategory('doplnky'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Doplňky stravy</a>
-                            <a href="#katalog" onclick="filterByCategory('prislusenstvi'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Příslušenství</a>
+                            <a href="produkty.html?kategorie=fitness" onclick="openSubcategory('fitness'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Fitness výbava</a>
+                            <a href="produkty.html?kategorie=sluchatka" onclick="openSubcategory('sluchatka'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Sluchátka</a>
+                            <a href="produkty.html?kategorie=doplnky" onclick="openSubcategory('doplnky'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Doplňky stravy</a>
+                            <a href="produkty.html?kategorie=prislusenstvi" onclick="openSubcategory('prislusenstvi'); return false;" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Příslušenství</a>
                         </div>
                     </div>
                     
@@ -137,58 +137,72 @@
     <!-- Hlavní obsah podstránky Produkty -->
     <main class="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
+        <!-- Drobečková navigace / Návrat (zobrazí se v podkategorii) -->
+        <div id="breadcrumb-bar" class="hidden mb-4 flex items-center justify-between text-xs">
+            <div class="flex items-center space-x-2 text-gray-400">
+                <a href="produkty.html" onclick="openSubcategory('all'); return false;" class="hover:text-cyan-400 transition-colors">Produkty</a>
+                <i class="fa-solid fa-chevron-right text-[10px] text-gray-600"></i>
+                <span id="breadcrumb-current" class="text-cyan-400 font-semibold">Podkategorie</span>
+            </div>
+            <button type="button" onclick="openSubcategory('all')" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-arrow-left text-[11px]"></i> Zpět na celý sortiment
+            </button>
+        </div>
+
         <!-- Nadpis sekce -->
-        <div class="mb-8 border-b border-gray-800 pb-4">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-white">Náš sortiment</h1>
-            <p class="text-gray-400 text-sm mt-1">„Vše pro váš každodenní pohyb, sílu a regeneraci na jednom místě.“</p>
+        <div class="mb-8 border-b border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <h1 id="page-category-title" class="text-3xl md:text-4xl font-extrabold text-white">Náš sortiment</h1>
+                <p id="page-category-subtitle" class="text-gray-400 text-sm mt-1">„Vše pro váš každodenní pohyb, sílu a regeneraci na jednom místě.“</p>
+            </div>
         </div>
 
         <!-- 4 Kolonky kategorií (Mironet Style) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-            <div id="cat-card-fitness" onclick="filterByCategory('fitness')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
+            <div id="cat-card-fitness" onclick="openSubcategory('fitness')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
                 <div class="w-12 h-12 bg-cyan-950/50 rounded-xl flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-dumbbell text-xl"></i>
                 </div>
                 <div>
                     <h3 class="font-bold text-white text-sm md:text-base">Fitness výbava</h3>
-                    <span class="text-xs text-gray-400">Zobrazit kategorie</span>
+                    <span id="cat-sub-fitness" class="text-xs text-gray-400">Zobrazit kategorii</span>
                 </div>
             </div>
 
-            <div id="cat-card-sluchatka" onclick="filterByCategory('sluchatka')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
+            <div id="cat-card-sluchatka" onclick="openSubcategory('sluchatka')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
                 <div class="w-12 h-12 bg-cyan-950/50 rounded-xl flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-headphones text-xl"></i>
                 </div>
                 <div>
                     <h3 class="font-bold text-white text-sm md:text-base">Sluchátka</h3>
-                    <span class="text-xs text-gray-400">Zobrazit kategorie</span>
+                    <span id="cat-sub-sluchatka" class="text-xs text-gray-400">Zobrazit kategorii</span>
                 </div>
             </div>
 
-            <div id="cat-card-doplnky" onclick="filterByCategory('doplnky')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
+            <div id="cat-card-doplnky" onclick="openSubcategory('doplnky')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
                 <div class="w-12 h-12 bg-cyan-950/50 rounded-xl flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-jar text-xl"></i>
                 </div>
                 <div>
                     <h3 class="font-bold text-white text-sm md:text-base">Doplňky stravy</h3>
-                    <span class="text-xs text-gray-400">Zobrazit kategorie</span>
+                    <span id="cat-sub-doplnky" class="text-xs text-gray-400">Zobrazit kategorii</span>
                 </div>
             </div>
 
-            <div id="cat-card-prislusenstvi" onclick="filterByCategory('prislusenstvi')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
+            <div id="cat-card-prislusenstvi" onclick="openSubcategory('prislusenstvi')" class="bg-[#1a1d24] border border-gray-800 hover:border-cyan-400 p-5 rounded-2xl flex items-center space-x-4 cursor-pointer transition-all group">
                 <div class="w-12 h-12 bg-cyan-950/50 rounded-xl flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
                     <i class="fa-solid fa-stopwatch text-xl"></i>
                 </div>
                 <div>
                     <h3 class="font-bold text-white text-sm md:text-base">Příslušenství</h3>
-                    <span class="text-xs text-gray-400">Zobrazit kategorie</span>
+                    <span id="cat-sub-prislusenstvi" class="text-xs text-gray-400">Zobrazit kategorii</span>
                 </div>
             </div>
         </div>
 
         <!-- Nejžádanější produkty (Seznam řádků: Název vlevo, cena vpravo) -->
-        <div class="bg-[#161920] border border-gray-800 rounded-2xl p-6 mb-12 shadow-xl">
-            <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+        <div id="top-products-section" class="bg-[#161920] border border-gray-800 rounded-2xl p-6 mb-12 shadow-xl">
+            <h2 id="top-products-heading" class="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <i class="fa-solid fa-fire text-cyan-400"></i> Nejžádanější produkty
             </h2>
             <div id="top-products-list" class="space-y-3">
@@ -206,7 +220,7 @@
                 <button onclick="sortProducts('az')" id="sort-az" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold text-xs transition-all">A-Z</button>
             </div>
             <div class="flex items-center gap-3">
-                <button id="reset-category-btn" onclick="filterByCategory('all')" class="hidden text-xs text-cyan-400 hover:underline font-semibold">
+                <button id="reset-category-btn" onclick="openSubcategory('all')" class="hidden text-xs text-cyan-400 hover:underline font-semibold">
                     Zobrazit všechny kategorie
                 </button>
                 <div id="product-count-label" class="text-xs text-gray-400 font-medium">Zobrazeno celkem 8 produktů</div>
@@ -720,7 +734,35 @@
         const supabaseKey = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-        // --- 1. KATALOG, KATEGORIE A ŘAZENÍ ---
+        // --- 1. KATALOG, PODKATEGORIE A ŘAZENÍ ---
+        const categoryMeta = {
+            all: {
+                title: 'Náš sortiment',
+                subtitle: '„Vše pro váš každodenní pohyb, sílu a regeneraci na jednom místě.“',
+                pageTitle: 'Produkty | SimpleFit Gear'
+            },
+            fitness: {
+                title: 'Fitness výbava',
+                subtitle: '„Odolné pomůcky pro silový trénink, mobilitu i efektivní regeneraci svalů.“',
+                pageTitle: 'Fitness výbava | SimpleFit Gear'
+            },
+            sluchatka: {
+                title: 'Sluchátka',
+                subtitle: '„Spolehlivý zvuk, který drží na svém místě při běhu i v posilovně.“',
+                pageTitle: 'Sluchátka | SimpleFit Gear'
+            },
+            doplnky: {
+                title: 'Doplňky stravy',
+                subtitle: '„Kvalitní výživa, minerály a příslušenství pro maximální výkon a regeneraci.“',
+                pageTitle: 'Doplňky stravy | SimpleFit Gear'
+            },
+            prislusenstvi: {
+                title: 'Příslušenství',
+                subtitle: '„Chytré doplňky, se kterými budete mít každý svůj trénink pod kontrolou.“',
+                pageTitle: 'Příslušenství | SimpleFit Gear'
+            }
+        };
+
         const products = [
             { id: 'cinky-24kg', name: 'Nastavitelné činky 24kg', price: 4990, originalPrice: 6290, category: 'fitness', categoryLabel: 'Fitness výbava', isTop: true, badge: '-20%', icon: 'fa-dumbbell' },
             { id: 'koss-sluchatka', name: 'Sportovní sluchátka Koss', price: 1290, originalPrice: null, category: 'sluchatka', categoryLabel: 'Sluchátka', isTop: true, badge: null, icon: 'fa-headphones' },
@@ -735,12 +777,26 @@
         let currentFilter = 'all';
         let currentSort = 'top';
 
-        // Nejžádanější produkty (Název vlevo, cena vpravo)
+        // Nejžádanější produkty (filtruje se podle aktivní podkategorie)
         function renderTopProducts() {
             const container = document.getElementById('top-products-list');
+            const heading = document.getElementById('top-products-heading');
+            const section = document.getElementById('top-products-section');
             if (!container) return;
 
-            const topItems = products.filter(p => p.isTop);
+            const topItems = products.filter(p => p.isTop && (currentFilter === 'all' || p.category === currentFilter));
+
+            if (topItems.length === 0) {
+                section?.classList.add('hidden');
+                return;
+            }
+            section?.classList.remove('hidden');
+
+            if (heading) {
+                const catTitle = currentFilter !== 'all' && categoryMeta[currentFilter] ? ` – ${categoryMeta[currentFilter].title}` : '';
+                heading.innerHTML = `<i class="fa-solid fa-fire text-cyan-400"></i> Nejžádanější produkty${catTitle}`;
+            }
+
             container.innerHTML = topItems.map(item => `
                 <div class="flex justify-between items-center bg-[#12151b] px-4 py-3 rounded-xl border border-gray-800/60 hover:border-cyan-400/40 transition-all cursor-pointer" onclick="handleTopRowClick('${item.id}', '${item.name}', ${item.price}, './logo.jpeg', event)">
                     <div class="flex items-center space-x-3">
@@ -779,7 +835,10 @@
             }
 
             const countLabel = document.getElementById('product-count-label');
-            if (countLabel) countLabel.textContent = `Zobrazeno celkem ${filtered.length} produktů`;
+            if (countLabel) {
+                const countWord = filtered.length === 1 ? 'produkt' : (filtered.length >= 2 && filtered.length <= 4 ? 'produkty' : 'produktů');
+                countLabel.textContent = `Zobrazeno celkem ${filtered.length} ${countWord}`;
+            }
 
             const resetBtn = document.getElementById('reset-category-btn');
             if (resetBtn) {
@@ -812,19 +871,65 @@
             `).join('');
         }
 
-        function filterByCategory(cat) {
-            currentFilter = (currentFilter === cat && cat !== 'all') ? 'all' : cat;
+        function openSubcategory(cat, updateUrl = true) {
+            const validCat = categoryMeta[cat] ? cat : 'all';
+            currentFilter = validCat;
+
+            // Aktualizace nadpisu, podnadpisu, titulku okna a drobečkové navigace
+            const meta = categoryMeta[validCat];
+            const titleEl = document.getElementById('page-category-title');
+            const subtitleEl = document.getElementById('page-category-subtitle');
+            const breadcrumbBar = document.getElementById('breadcrumb-bar');
+            const breadcrumbCurrent = document.getElementById('breadcrumb-current');
+
+            if (titleEl) titleEl.textContent = meta.title;
+            if (subtitleEl) subtitleEl.textContent = meta.subtitle;
+            document.title = meta.pageTitle;
+
+            if (breadcrumbBar && breadcrumbCurrent) {
+                if (validCat === 'all') {
+                    breadcrumbBar.classList.add('hidden');
+                } else {
+                    breadcrumbCurrent.textContent = meta.title;
+                    breadcrumbBar.classList.remove('hidden');
+                }
+            }
+
+            // Zvýraznění aktivní karty podkategorie
             ['fitness', 'sluchatka', 'doplnky', 'prislusenstvi'].forEach(c => {
                 const card = document.getElementById(`cat-card-${c}`);
+                const sub = document.getElementById(`cat-sub-${c}`);
                 if (card) {
-                    if (c === currentFilter) card.classList.add('border-cyan-400', 'bg-[#20242e]');
-                    else card.classList.remove('border-cyan-400', 'bg-[#20242e]');
+                    if (c === validCat) {
+                        card.classList.add('border-cyan-400', 'bg-[#20242e]');
+                        if (sub) {
+                            sub.textContent = 'Aktivní kategorie';
+                            sub.className = 'text-xs text-cyan-400 font-semibold';
+                        }
+                    } else {
+                        card.classList.remove('border-cyan-400', 'bg-[#20242e]');
+                        if (sub) {
+                            sub.textContent = 'Zobrazit kategorii';
+                            sub.className = 'text-xs text-gray-400';
+                        }
+                    }
                 }
             });
-            renderProductsGrid();
-            if (cat !== 'all') {
-                document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+
+            // Úprava URL adresy v prohlížeči (?kategorie=...)
+            if (updateUrl && window.history && window.history.replaceState) {
+                const url = new URL(window.location.href);
+                if (validCat === 'all') {
+                    url.searchParams.delete('kategorie');
+                } else {
+                    url.searchParams.set('kategorie', validCat);
+                }
+                window.history.replaceState({ kategorie: validCat }, '', url.toString());
             }
+
+            renderTopProducts();
+            renderProductsGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function sortProducts(sortType) {
@@ -1730,8 +1835,9 @@
 
         // --- INICIALIZACE PO NAČTENÍ STRÁNKY ---
         document.addEventListener('DOMContentLoaded', async () => {
-            renderTopProducts();
-            renderProductsGrid();
+            const params = new URLSearchParams(window.location.search);
+            const initialCategory = params.get('kategorie') || 'all';
+            openSubcategory(initialCategory, false);
             renderCart();
 
             const { data: { user } } = await supabaseClient.auth.getUser();
