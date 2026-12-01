@@ -237,6 +237,7 @@
         const SUPABASE_KEY = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+        let currentUserAuthId = null;
         let currentUserRecord = null;
         let currentLocalStorageKey = null;
         let currentLocalStorageObj = null;
@@ -259,6 +260,7 @@
             try {
                 const { data: { user } } = await supabaseClient.auth.getUser();
                 if (user && user.email) {
+                    currentUserAuthId = user.id;
                     return user.email.trim().toLowerCase();
                 }
             } catch (e) {}
@@ -279,6 +281,7 @@
                         if (email && typeof email === 'string' && email.includes('@')) {
                             currentLocalStorageKey = key;
                             currentLocalStorageObj = parsed;
+                            currentUserAuthId = parsed?.id || parsed?.user?.id || parsed?.currentSession?.user?.id || null;
                             return email.trim().toLowerCase();
                         }
                     } catch (e) {}
@@ -341,7 +344,7 @@
 
                 const matchedRow = (rows || []).find(r => {
                     const rowEmail = r.email || r.customer_email || r.mail || '';
-                    return rowEmail.trim().toLowerCase() === userEmail;
+                    return rowEmail.trim().toLowerCase() === userEmail || (currentUserAuthId && r.user_id === currentUserAuthId);
                 });
 
                 loadingState.classList.add('hidden');
@@ -363,7 +366,6 @@
                     cityInput.value = matchedRow.city || matchedRow.mesto || '';
                     zipInput.value = matchedRow.zip || matchedRow.psc || matchedRow.postal_code || '';
 
-                    // Načtení jiné doručovací adresy, pokud je v DB uložena
                     const hasDiff = Boolean(matchedRow.has_different_delivery && (matchedRow.delivery_address || matchedRow.delivery_name));
                     toggleDelivery.checked = hasDiff;
                     setDeliveryBoxVisibility(hasDiff);
@@ -428,6 +430,11 @@
                 try {
                     if (currentUserRecord) {
                         const updatePayload = {
+                            jmeno: firstName,
+                            prijmeni: lastName,
+                            ulice: updatedAddress,
+                            mesto: updatedCity,
+                            psc: updatedZip,
                             has_different_delivery: hasDifferentDelivery,
                             delivery_name: updatedDelName || null,
                             delivery_address: updatedDelAddress || null,
@@ -435,66 +442,62 @@
                             delivery_zip: updatedDelZip || null
                         };
 
-                        const hasSeparateLastName = ('surname' in currentUserRecord) || ('last_name' in currentUserRecord) || ('prijmeni' in currentUserRecord);
-
-                        if ('full_name' in currentUserRecord) updatePayload.full_name = updatedFullName;
-                        if ('customer_name' in currentUserRecord) updatePayload.customer_name = updatedFullName;
-
-                        if ('name' in currentUserRecord) updatePayload.name = hasSeparateLastName ? firstName : updatedFullName;
-                        if ('jmeno' in currentUserRecord) updatePayload.jmeno = hasSeparateLastName ? firstName : updatedFullName;
-                        if ('first_name' in currentUserRecord) updatePayload.first_name = firstName;
-
-                        if ('surname' in currentUserRecord) updatePayload.surname = lastName;
-                        if ('last_name' in currentUserRecord) updatePayload.last_name = lastName;
-                        if ('prijmeni' in currentUserRecord) updatePayload.prijmeni = lastName;
-
-                        if ('address' in currentUserRecord) updatePayload.address = updatedAddress;
-                        if ('ulice' in currentUserRecord) updatePayload.ulice = updatedAddress;
-                        if ('street' in currentUserRecord) updatePayload.street = updatedAddress;
-
-                        if ('city' in currentUserRecord) updatePayload.city = updatedCity;
-                        if ('mesto' in currentUserRecord) updatePayload.mesto = updatedCity;
-
-                        if ('zip' in currentUserRecord) updatePayload.zip = updatedZip;
-                        if ('psc' in currentUserRecord) updatePayload.psc = updatedZip;
-                        if ('postal_code' in currentUserRecord) updatePayload.postal_code = updatedZip;
-
-                        const matchColumn = 'id' in currentUserRecord ? 'id' : ('email' in currentUserRecord ? 'email' : 'customer_email');
+                        const matchColumn = 'id' in currentUserRecord ? 'id' : ('user_id' in currentUserRecord ? 'user_id' : 'email');
                         const matchValue = currentUserRecord[matchColumn];
 
-                        const { error } = await supabaseClient
+                        const { data: updatedRows, error } = await supabaseClient
                             .from('fakturacni_udaje')
                             .update(updatePayload)
-                            .eq(matchColumn, matchValue);
+                            .eq(matchColumn, matchValue)
+                            .select();
 
                         if (error) throw error;
+                        if (!updatedRows || updatedRows.length === 0) {
+                            throw new Error('Databáze nepovolila úpravu řádku (zkontrolujte RLS politiku UPDATE v Supabase).');
+                        }
+                        currentUserRecord = updatedRows[0];
+                    } else {
+                        // Pokud řádek v tabulce fakturacni_udaje ještě neexistoval, vytvoříme ho
+                        const insertPayload = {
+                            user_id: currentUserAuthId || null,
+                            email: emailInput.value.trim(),
+                            telefon: phoneInput.value.trim() || null,
+                            jmeno: firstName,
+                            prijmeni: lastName,
+                            ulice: updatedAddress,
+                            mesto: updatedCity,
+                            psc: updatedZip,
+                            has_different_delivery: hasDifferentDelivery,
+                            delivery_name: updatedDelName || null,
+                            delivery_address: updatedDelAddress || null,
+                            delivery_city: updatedDelCity || null,
+                            delivery_zip: updatedDelZip || null
+                        };
+
+                        const { data: insertedRows, error } = await supabaseClient
+                            .from('fakturacni_udaje')
+                            .insert([insertPayload])
+                            .select();
+
+                        if (error) throw error;
+                        if (insertedRows && insertedRows.length > 0) {
+                            currentUserRecord = insertedRows[0];
+                        }
                     }
 
-                    // Aktualizace v localStorage pro okamžité propsání do košíku
+                    // Aktualizace v localStorage
                     if (currentLocalStorageKey && currentLocalStorageObj) {
-                        if ('surname' in currentLocalStorageObj || 'last_name' in currentLocalStorageObj || 'prijmeni' in currentLocalStorageObj) {
-                            currentLocalStorageObj.name = firstName;
-                            currentLocalStorageObj.jmeno = firstName;
-                            currentLocalStorageObj.surname = lastName;
-                            currentLocalStorageObj.last_name = lastName;
-                            currentLocalStorageObj.prijmeni = lastName;
-                        } else {
-                            currentLocalStorageObj.name = updatedFullName;
-                        }
+                        currentLocalStorageObj.jmeno = firstName;
+                        currentLocalStorageObj.prijmeni = lastName;
                         currentLocalStorageObj.full_name = updatedFullName;
-                        currentLocalStorageObj.address = updatedAddress;
                         currentLocalStorageObj.ulice = updatedAddress;
-                        currentLocalStorageObj.city = updatedCity;
                         currentLocalStorageObj.mesto = updatedCity;
-                        currentLocalStorageObj.zip = updatedZip;
                         currentLocalStorageObj.psc = updatedZip;
-
                         currentLocalStorageObj.has_different_delivery = hasDifferentDelivery;
                         currentLocalStorageObj.delivery_name = updatedDelName;
                         currentLocalStorageObj.delivery_address = updatedDelAddress;
                         currentLocalStorageObj.delivery_city = updatedDelCity;
                         currentLocalStorageObj.delivery_zip = updatedDelZip;
-
                         localStorage.setItem(currentLocalStorageKey, JSON.stringify(currentLocalStorageObj));
                     }
 
@@ -508,7 +511,7 @@
                     console.error('Chyba při ukládání změn:', err);
                     saveBtn.disabled = false;
                     saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Uložit změny</span>';
-                    saveErrorText.textContent = 'Nepodařilo se uložit změny do databáze: ' + err.message;
+                    saveErrorText.textContent = 'Nepodařilo se uložit změny: ' + err.message;
                     saveErrorText.classList.remove('hidden');
                 }
             });
