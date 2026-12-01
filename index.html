@@ -779,7 +779,21 @@ let cartTotal = 0;
   const supabaseUrl = 'https://rtqujirvdyzkdmxzvvfa.supabase.co';
   const supabaseKey = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (!input) return;
 
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
     // Automatické formátování telefonu na XXX XXX XXX (max 9 číslic)
 const regTelefonInput = document.getElementById('reg-telefon');
 if (regTelefonInput) {
