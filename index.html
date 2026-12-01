@@ -772,6 +772,17 @@ let cartTotal = 0;
   const supabaseKey = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
+    // Automatické formátování telefonu na XXX XXX XXX (max 9 číslic)
+const regTelefonInput = document.getElementById('reg-telefon');
+if (regTelefonInput) {
+    regTelefonInput.addEventListener('input', (e) => {
+        // Nechá pouze číslice a ořízne na max 9 znaků
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+        // Rozdělí po trojicích: XXX XXX XXX
+        const formatted = digits.replace(/(\d{3})(?=\d)/g, '$1 ');
+        e.target.value = formatted;
+    });
+}
   // Zpracování kliknutí na tlačítko registrace
   const btnRegistrovat = document.getElementById('btn-registrovat');
 if (btnRegistrovat) {
