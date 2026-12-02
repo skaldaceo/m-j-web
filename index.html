@@ -2482,5 +2482,296 @@ document.querySelectorAll('input[name="shipping_method"], input[name="payment_me
         </div>
     </div>
 </div>
+    <!-- PLOVOUCÍ FAQ CHATBOT (SimpleFit Asistent + Sledování objednávky) -->
+<div id="faq-bot-wrapper" class="fixed bottom-6 right-6 z-[90] font-sans">
+    
+    <!-- Chatovací okno (výchozí stav: skryté) -->
+    <div id="faq-bot-window" class="hidden mb-4 w-80 sm:w-96 bg-[#14171d] border border-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all">
+        
+        <!-- Hlavička bota -->
+        <div class="bg-[#1a1d24] px-4 py-3.5 border-b border-gray-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-[#00E5FF] relative">
+                    <i class="fa-solid fa-robot text-sm"></i>
+                    <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full absolute -bottom-0.5 -right-0.5 border-2 border-[#1a1d24]"></span>
+                </div>
+                <div>
+                    <div class="text-white font-bold text-sm leading-tight">SimpleFit Asistent</div>
+                    <div class="text-[11px] text-emerald-400 font-medium">Online • Rychlé odpovědi</div>
+                </div>
+            </div>
+            <button type="button" onclick="toggleFaqBot()" class="text-gray-400 hover:text-white transition-colors p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Historie zpráv -->
+        <div id="faq-bot-messages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs leading-relaxed">
+            <div class="bg-[#1a1d24] border border-gray-800 text-gray-200 p-3 rounded-2xl rounded-tl-sm max-w-[88%]">
+                Ahoj! 👋 Jsem virtuální asistent <strong>SimpleFit Gear</strong>. Vyber si jednu z nejčastějších otázek níže nebo mi napiš, s čím potřebuješ poradit:
+            </div>
+        </div>
+
+        <!-- Rychlá FAQ tlačítka -->
+        <div id="faq-quick-buttons" class="px-3 py-2.5 bg-[#111419] border-t border-gray-800/80 flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+            <button type="button" onclick="askFaqQuestion('Kde je má objednávka?')" class="text-[11px] bg-[#1a1d24] hover:bg-[#00E5FF] text-cyan-400 hover:text-gray-900 border border-cyan-500/40 hover:border-[#00E5FF] px-2.5 py-1 rounded-full transition-colors font-semibold">
+                📦 Kde je má objednávka?
+            </button>
+            <button type="button" onclick="askFaqQuestion('Jaká je cena dopravy a osobní odběr?')" class="text-[11px] bg-[#1a1d24] hover:bg-[#00E5FF] text-gray-300 hover:text-gray-900 border border-gray-700 hover:border-[#00E5FF] px-2.5 py-1 rounded-full transition-colors font-medium">
+                🚚 Doprava a odběr
+            </button>
+            <button type="button" onclick="askFaqQuestion('Jak získám slevu 5 %?')" class="text-[11px] bg-[#1a1d24] hover:bg-[#00E5FF] text-gray-300 hover:text-gray-900 border border-gray-700 hover:border-[#00E5FF] px-2.5 py-1 rounded-full transition-colors font-medium">
+                🎁 Sleva 5 %
+            </button>
+            <button type="button" onclick="askFaqQuestion('Jak funguje reklamace nebo vrácení zboží?')" class="text-[11px] bg-[#1a1d24] hover:bg-[#00E5FF] text-gray-300 hover:text-gray-900 border border-gray-700 hover:border-[#00E5FF] px-2.5 py-1 rounded-full transition-colors font-medium">
+                🔄 Reklamace a vrácení
+            </button>
+            <button type="button" onclick="askFaqQuestion('Jakými způsoby mohu zaplatit?')" class="text-[11px] bg-[#1a1d24] hover:bg-[#00E5FF] text-gray-300 hover:text-gray-900 border border-gray-700 hover:border-[#00E5FF] px-2.5 py-1 rounded-full transition-colors font-medium">
+                💳 Možnosti platby
+            </button>
+            <button type="button" onclick="askFaqQuestion('Kdy mi objednávka dorazí?')" class="text-[11px] bg-[#1a1d24] hover:bg-[#00E5FF] text-gray-300 hover:text-gray-900 border border-gray-700 hover:border-[#00E5FF] px-2.5 py-1 rounded-full transition-colors font-medium">
+                ⏱️ Doba doručení
+            </button>
+        </div>
+
+        <!-- Vstupní pole pro vlastní dotaz -->
+        <form id="faq-bot-form" onsubmit="handleFaqSubmit(event)" class="p-2.5 bg-[#1a1d24] border-t border-gray-800 flex items-center gap-2">
+            <input type="text" id="faq-bot-input" placeholder="Napište svůj dotaz..." autocomplete="off"
+                class="flex-1 bg-[#0f1115] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00E5FF]">
+            <button type="submit" aria-label="Odeslat dotaz"
+                class="bg-[#00E5FF] hover:bg-cyan-300 text-gray-900 w-8 h-8 rounded-xl flex items-center justify-center transition-colors flex-shrink-0">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Plovoucí spouštěcí tlačítko v rohu -->
+    <div class="flex justify-end">
+        <button type="button" id="faq-bot-toggle-btn" onclick="toggleFaqBot()" aria-label="Otevřít FAQ chat"
+            class="w-14 h-14 rounded-full bg-[#00E5FF] hover:bg-cyan-300 text-gray-900 shadow-lg shadow-cyan-500/30 flex items-center justify-center transition-transform hover:scale-105 focus:outline-none relative">
+            <i id="faq-bot-icon" class="fa-solid fa-comments text-2xl"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    let awaitingOrderCode = false;
+
+    // Znalostní báze FAQ
+    const faqKnowledgeBase = [
+        {
+            keywords: ['doprava', 'odber', 'odběr', 'osobni', 'osobní', 'zasilkovna', 'zásilkovna', 'posta', 'pošta', 'praha', 'haje', 'háje'],
+            answer: 'Nabízíme <strong>Osobní odběr ZDARMA</strong> na adrese <em>Sulanského 695/4, Praha 11 – Háje</em>. Dále posíláme přes <strong>Zásilkovnu</strong> na výdejní místa / Z-BOXy za <strong>89 Kč</strong> nebo kurýrem na adresu za <strong>119 Kč</strong>.'
+        },
+        {
+            keywords: ['sleva', 'slevu', 'kupon', 'kupón', 'kod', 'kód', 'club', '5%', '5 %'],
+            answer: 'Slevu <strong>5 % na první nákup</strong> získáš registrací do našeho věrnostního programu <strong>SimpleFit Club</strong> dole v patičce webu, nebo zadej v košíku kód <code class="text-[#00E5FF] font-bold">SIMPLE5</code>.'
+        },
+        {
+            keywords: ['reklamace', 'vraceni', 'vrácení', 'servis', 'zaruka', 'záruka', 'rozbite', 'rozbité', 'odstoupeni', 'odstoupení', 'koss'],
+            answer: 'Zboží můžeš vrátit do 14 dnů bez udání důvodu nebo reklamovat přes náš online formulář na stránce <a href="reklamace.html" class="text-[#00E5FF] underline font-semibold">Reklamace a vrácení zboží</a>. U sluchátek Koss zajišťujeme rychlý odborný servis.'
+        },
+        {
+            keywords: ['platba', 'platit', 'zaplatit', 'qr', 'dobirka', 'dobírka', 'karta', 'kartou', 'apple', 'google'],
+            answer: 'Zaplatit můžeš okamžitě <strong>QR kódem</strong> (zdarma), přes <strong>Apple Pay</strong> nebo <strong>Google Pay</strong> (zdarma), případně na <strong>dobírku</strong> (+49 Kč).'
+        },
+        {
+            keywords: ['doruceni', 'doručení', 'kdy', 'jak dlouho', 'skladem', 'expedice', 'dodani', 'dodání'],
+            answer: 'Všechny produkty označené skladem expedujeme do <strong>24 hodin</strong> od přijetí platby (u dobírky ihned). Přes Zásilkovnu máš balíček obvykle do 1–2 pracovních dnů.'
+        },
+        {
+            keywords: ['kontakt', 'whatsapp', 'email', 'e-mail', 'telefon', 'podpora', 'dotaz'],
+            answer: 'Nejrychleji nás zastihneš na <a href="https://wa.me/420123456789" target="_blank" class="text-[#00E5FF] underline font-semibold">WhatsApp podpoře</a> nebo e-mailu <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.'
+        }
+    ];
+
+    function toggleFaqBot() {
+        const win = document.getElementById('faq-bot-window');
+        const icon = document.getElementById('faq-bot-icon');
+        if (!win) return;
+
+        const isHidden = win.classList.contains('hidden');
+        if (isHidden) {
+            win.classList.remove('hidden');
+            if (icon) icon.className = 'fa-solid fa-chevron-down text-xl';
+            document.getElementById('faq-bot-input')?.focus();
+        } else {
+            win.classList.add('hidden');
+            if (icon) icon.className = 'fa-solid fa-comments text-2xl';
+        }
+    }
+
+    function appendFaqMessage(text, sender) {
+        const container = document.getElementById('faq-bot-messages');
+        if (!container) return null;
+
+        const bubble = document.createElement('div');
+        if (sender === 'user') {
+            bubble.className = 'bg-[#00E5FF] text-gray-900 font-semibold p-3 rounded-2xl rounded-tr-sm ml-auto max-w-[82%] shadow';
+            bubble.textContent = text;
+        } else {
+            bubble.className = 'bg-[#1a1d24] border border-gray-800 text-gray-200 p-3 rounded-2xl rounded-tl-sm max-w-[88%]';
+            bubble.innerHTML = text;
+        }
+
+        container.appendChild(bubble);
+        container.scrollTop = container.scrollHeight;
+        return bubble;
+    }
+
+    // Vyhledání objednávky v Supabase podle celého nebo zkráceného kódu
+    async function lookupOrderStatus(rawCode) {
+        const cleanCode = rawCode.replace(/^#/, '').trim().toLowerCase();
+        const loadingBubble = appendFaqMessage('<i class="fa-solid fa-spinner fa-spin text-[#00E5FF] mr-1.5"></i> Vyhledávám objednávku...', 'bot');
+
+        try {
+            if (typeof supabaseClient === 'undefined') {
+                throw new Error('Databáze není na této stránce připojena.');
+            }
+
+            let matchedOrder = null;
+
+            // 1) Pokud je zadáno celé 36znakové UUID, hledáme přesně
+            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanCode)) {
+                const { data, error } = await supabaseClient
+                    .from('orders')
+                    .select('id, status')
+                    .eq('id', cleanCode)
+                    .maybeSingle();
+                if (error) throw error;
+                matchedOrder = data;
+            } else {
+                // 2) Jinak načteme ID a statusy a porovnáme začátek kódu (např. zkrácené 8znakové ID z potvrzení)
+                const { data, error } = await supabaseClient
+                    .from('orders')
+                    .select('id, status');
+                if (error) throw error;
+                if (Array.isArray(data) && cleanCode.length >= 4) {
+                    matchedOrder = data.find(o => o.id && o.id.toLowerCase().startsWith(cleanCode));
+                }
+            }
+
+            loadingBubble?.remove();
+
+            if (!matchedOrder) {
+                appendFaqMessage(
+                    'Objednávku s tímto kódem se nepodařilo najít. Zkontrolujte prosím správnost kódu (najdete ho v potvrzovacím e-mailu nebo v sekci <strong>Profil → Objednávky</strong>) a zkuste to znovu, případně napište na <a href="https://wa.me/420123456789" target="_blank" class="text-[#00E5FF] underline font-semibold">WhatsApp</a>.',
+                    'bot'
+                );
+                return;
+            }
+
+            const status = (matchedOrder.status || 'nová').trim().toLowerCase();
+            let statusReply = '';
+
+            if (status === 'nová' || status === 'nova') {
+                statusReply = 'Momentálně probíhá zpracování Vaší platby, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
+            } else if (status === 'zaplacená' || status === 'zaplacena') {
+                statusReply = 'Momentálně připravujeme Vaší objednávku k odeslání, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
+            } else if (status === 'odeslaná' || status === 'odeslana') {
+                statusReply = 'Momentálně byla Vaše objednávka odeslána a je v přepravě u dopravce, sledujte prosím tracking své objednávky. Odkaz Vám přišel na registrovanou emailovou adresu.';
+            } else {
+                statusReply = `Aktuální stav Vaší objednávky je: <strong class="text-[#00E5FF]">${matchedOrder.status}</strong>. Pro více informací sledujte svoji emailovou schránku nebo v Profilu políčko Objednávky.`;
+            }
+
+            appendFaqMessage(statusReply, 'bot');
+        } catch (err) {
+            loadingBubble?.remove();
+            appendFaqMessage(
+                'Nepodařilo se ověřit stav objednávky. Zkuste se prosím podívat přímo do svého účtu v sekci <strong>Profil → Objednávky</strong> nebo nám napište na <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.',
+                'bot'
+            );
+        }
+    }
+
+    function findFaqAnswer(query) {
+        const normalized = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        
+        let bestMatch = null;
+        let maxHits = 0;
+
+        for (const item of faqKnowledgeBase) {
+            let hits = 0;
+            for (const kw of item.keywords) {
+                const normKw = kw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                if (normalized.includes(normKw)) hits++;
+            }
+            if (hits > maxHits) {
+                maxHits = hits;
+                bestMatch = item.answer;
+            }
+        }
+
+        if (bestMatch) return bestMatch;
+
+        return 'Na tohle zatím neznám přesnou odpověď, ale rád ti pomohu osobně! Napiš nám přímo na <a href="https://wa.me/420123456789" target="_blank" class="text-[#00E5FF] underline font-semibold">WhatsApp</a> nebo na <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.';
+    }
+
+    function isOrderTrackingIntent(query) {
+        const normalized = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return (
+            normalized.includes('kde je ma objednavka') ||
+            normalized.includes('kde je moje objednavka') ||
+            normalized.includes('stav objednavky') ||
+            normalized.includes('status objednavky') ||
+            normalized.includes('sledovat objednavku') ||
+            normalized.includes('sledovani objednavky')
+        );
+    }
+
+    function askFaqQuestion(questionText) {
+        appendFaqMessage(questionText, 'user');
+        const inputEl = document.getElementById('faq-bot-input');
+
+        // 1) Zákazník klikl na "Kde je má objednávka?" nebo se na ni zeptal
+        if (isOrderTrackingIntent(questionText)) {
+            awaitingOrderCode = true;
+            if (inputEl) {
+                inputEl.placeholder = 'Vložte kód objednávky...';
+                inputEl.focus();
+            }
+            setTimeout(() => {
+                appendFaqMessage('Napište celý kód objednávky:', 'bot');
+            }, 250);
+            return;
+        }
+
+        // 2) Bot čeká na zadání kódu objednávky (pokud zákazník mezitím neklikl na jinou FAQ otázku)
+        if (awaitingOrderCode) {
+            const looksLikeAnotherFaq = faqKnowledgeBase.some(item =>
+                item.keywords.some(kw =>
+                    questionText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                        .includes(kw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+                )
+            );
+
+            if (!looksLikeAnotherFaq) {
+                awaitingOrderCode = false;
+                if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
+                lookupOrderStatus(questionText);
+                return;
+            } else {
+                awaitingOrderCode = false;
+                if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
+            }
+        }
+
+        // 3) Standardní FAQ odpověď
+        setTimeout(() => {
+            const reply = findFaqAnswer(questionText);
+            appendFaqMessage(reply, 'bot');
+        }, 250);
+    }
+
+    function handleFaqSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById('faq-bot-input');
+        const text = input?.value.trim();
+        if (!text) return;
+
+        input.value = '';
+        askFaqQuestion(text);
+    }
+</script>
 </body>
 </html>
