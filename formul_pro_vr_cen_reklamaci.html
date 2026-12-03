@@ -566,7 +566,7 @@ orderMetaInfo.textContent = `Objedn√°vka ${displayOrderNum}${formattedDate ? ' ‚
                 }));
 
                 const raCode = generateRaCode();
-                const shortOrderId = '#' + currentMatchedOrder.id.slice(0, 8);
+                const shortOrderId = currentMatchedOrder.order_number ? String(currentMatchedOrder.order_number) : ('#' + currentMatchedOrder.id.slice(0, 8));
                 const returnMethod = document.querySelector('input[name="return_method"]:checked')?.value;
                 const returnReason = document.querySelector('input[name="return_reason"]:checked')?.value;
                 const reasonDesc = document.getElementById('reason_desc').value.trim();
