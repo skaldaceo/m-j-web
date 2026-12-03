@@ -1715,8 +1715,8 @@
                 saveAndRenderCart();
 
                 const createdOrder = insertedOrders?.[0];
-                const orderId = createdOrder ? createdOrder.id : '1001';
-                const vs = orderId.replace(/[^0-9]/g, '').substring(0, 10) || '1001';
+                const orderNumber = createdOrder?.order_number ? String(createdOrder.order_number) : '2600001';
+                const vs = orderNumber;
                 const numericAmount = Math.round(Number(totalPrice));
                 const BANK_IBAN = 'CZ4555000000000779805004';
                 const spdData = `SPD*1.0*ACC:${BANK_IBAN}*AM:${numericAmount}.00*CC:CZK*X-VS:${vs}`;
