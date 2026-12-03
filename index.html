@@ -2621,69 +2621,68 @@ document.querySelectorAll('input[name="shipping_method"], input[name="payment_me
 
     // Vyhledání objednávky v Supabase podle celého nebo zkráceného kódu
     async function lookupOrderStatus(rawCode) {
-        const cleanCode = rawCode.replace(/^#/, '').trim().toLowerCase();
-        const loadingBubble = appendFaqMessage('<i class="fa-solid fa-spinner fa-spin text-[#00E5FF] mr-1.5"></i> Vyhledávám objednávku...', 'bot');
+    const cleanCode = rawCode.replace(/[^0-9a-zA-Z-]/g, '').trim();
+    const loadingBubble = appendFaqMessage('<i class="fa-solid fa-spinner fa-spin text-[#00E5FF] mr-1.5"></i> Vyhledávám objednávku...', 'bot');
 
-        try {
-            if (typeof supabaseClient === 'undefined') {
-                throw new Error('Databáze není na této stránce připojena.');
-            }
+    try {
+        if (typeof supabaseClient === 'undefined') {
+            throw new Error('Databáze není připojena.');
+        }
 
-            let matchedOrder = null;
+        let matchedOrder = null;
 
-            // 1) Pokud je zadáno celé 36znakové UUID, hledáme přesně
-            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanCode)) {
-                const { data, error } = await supabaseClient
-                    .from('orders')
-                    .select('id, status')
-                    .eq('id', cleanCode)
-                    .maybeSingle();
-                if (error) throw error;
-                matchedOrder = data;
-            } else {
-                // 2) Jinak načteme ID a statusy a porovnáme začátek kódu (např. zkrácené 8znakové ID z potvrzení)
-                const { data, error } = await supabaseClient
-                    .from('orders')
-                    .select('id, status');
-                if (error) throw error;
-                if (Array.isArray(data) && cleanCode.length >= 4) {
-                    matchedOrder = data.find(o => o.id && o.id.toLowerCase().startsWith(cleanCode));
-                }
-            }
+        // 1) Hledání podle nového čísla objednávky (např. 2600001)
+        if (/^\d+$/.test(cleanCode)) {
+            const { data, error } = await supabaseClient
+                .from('orders')
+                .select('id, order_number, status')
+                .eq('order_number', Number(cleanCode))
+                .maybeSingle();
+            if (error) throw error;
+            matchedOrder = data;
+        } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanCode)) {
+            // 2) Záložní hledání pro starší objednávky podle UUID
+            const { data, error } = await supabaseClient
+                .from('orders')
+                .select('id, order_number, status')
+                .eq('id', cleanCode)
+                .maybeSingle();
+            if (error) throw error;
+            matchedOrder = data;
+        }
 
-            loadingBubble?.remove();
+        loadingBubble?.remove();
 
-            if (!matchedOrder) {
-                appendFaqMessage(
-                    'Objednávku s tímto kódem se nepodařilo najít. Zkontrolujte prosím správnost kódu (najdete ho v potvrzovacím e-mailu nebo v sekci <strong>Profil → Objednávky</strong>) a zkuste to znovu, případně napište na <a href="https://wa.me/420123456789" target="_blank" class="text-[#00E5FF] underline font-semibold">WhatsApp</a>.',
-                    'bot'
-                );
-                return;
-            }
-
-            const status = (matchedOrder.status || 'nová').trim().toLowerCase();
-            let statusReply = '';
-
-            if (status === 'nová' || status === 'nova') {
-                statusReply = 'Momentálně probíhá zpracování Vaší platby, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
-            } else if (status === 'zaplacená' || status === 'zaplacena') {
-                statusReply = 'Momentálně připravujeme Vaší objednávku k odeslání, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
-            } else if (status === 'odeslaná' || status === 'odeslana') {
-                statusReply = 'Momentálně byla Vaše objednávka odeslána a je v přepravě u dopravce, sledujte prosím tracking své objednávky. Odkaz Vám přišel na registrovanou emailovou adresu.';
-            } else {
-                statusReply = `Aktuální stav Vaší objednávky je: <strong class="text-[#00E5FF]">${matchedOrder.status}</strong>. Pro více informací sledujte svoji emailovou schránku nebo v Profilu políčko Objednávky.`;
-            }
-
-            appendFaqMessage(statusReply, 'bot');
-        } catch (err) {
-            loadingBubble?.remove();
+        if (!matchedOrder) {
             appendFaqMessage(
-                'Nepodařilo se ověřit stav objednávky. Zkuste se prosím podívat přímo do svého účtu v sekci <strong>Profil → Objednávky</strong> nebo nám napište na <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.',
+                'Objednávku s tímto číslem se nepodařilo najít. Zkontrolujte prosím správnost čísla objednávky (např. <strong>2600001</strong> — najdete ho v potvrzovacím e-mailu nebo v sekci <strong>Profil → Objednávky</strong>) a zkuste to znovu.',
                 'bot'
             );
+            return;
         }
-    }
 
+        const status = (matchedOrder.status || 'nová').trim().toLowerCase();
+        let statusReply = '';
+
+        if (status === 'nová' || status === 'nova') {
+            statusReply = 'Momentálně probíhá zpracování Vaší platby, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
+        } else if (status === 'zaplacená' || status === 'zaplacena') {
+            statusReply = 'Momentálně připravujeme Vaší objednávku k odeslání, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
+        } else if (status === 'odeslaná' || status === 'odeslana') {
+            statusReply = 'Momentálně byla Vaše objednávka odeslána a je v přepravě u dopravce, sledujte prosím tracking své objednávky. Odkaz Vám přišel na registrovanou emailovou adresu.';
+        } else {
+            statusReply = `Aktuální stav Vaší objednávky (${matchedOrder.order_number}) je: <strong class="text-[#00E5FF]">${matchedOrder.status}</strong>.`;
+        }
+
+        appendFaqMessage(statusReply, 'bot');
+    } catch (err) {
+        loadingBubble?.remove();
+        appendFaqMessage(
+            'Nepodařilo se ověřit stav objednávky. Podívejte se prosím do svého účtu v sekci <strong>Profil → Objednávky</strong> nebo nám napište na <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.',
+            'bot'
+        );
+    }
+}
     function findFaqAnswer(query) {
         const normalized = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         
