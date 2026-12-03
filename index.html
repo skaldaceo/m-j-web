@@ -1831,8 +1831,8 @@ async function handleFinalOrderSubmit() {
 
         // Číselná částka a variabilní symbol
         const createdOrder = (insertedOrders && insertedOrders[0]) ? insertedOrders[0] : null;
-        const orderId = createdOrder ? createdOrder.id : '1001';
-        const vs = orderId.replace(/[^0-9]/g, '').substring(0, 10) || '1001';
+        const orderNumber = createdOrder?.order_number ? String(createdOrder.order_number) : '2600001';
+        const vs = orderNumber;
         const numericAmount = Math.round(Number(totalPrice));
 
         // Údaje účtu a záložní spolehlivá URL pro QR platbu (český standard SPD)
