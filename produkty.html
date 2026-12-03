@@ -2086,7 +2086,28 @@
     function askFaqQuestion(questionText) {
         appendFaqMessage(questionText, 'user');
         const inputEl = document.getElementById('faq-bot-input');
+        // 0) Storno objednávky -> odkaz na e-mail / WhatsApp
+        const lowerQuestion = questionText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (lowerQuestion.includes('storno') || lowerQuestion.includes('zrusit objednavku') || lowerQuestion.includes('zruseni objednavky')) {
+        awaitingOrderCode = false;
+        if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
 
+    const orderNumMatch = questionText.match(/\b(26\d{5,})\b/);
+    const orderNote = orderNumMatch 
+        ? ` (uveďte prosím číslo objednávky <b>${orderNumMatch[1]}</b>)` 
+        : ' (nezapomeňte uvést číslo vaší objednávky, např. <b>2600001</b>)';
+
+    setTimeout(() => {
+        appendFaqMessage(
+            `Pro stornování objednávky nás prosím co nejdříve kontaktujte${orderNote}:<br><br>` +
+            `📧 <b>E-mail:</b> <a href="mailto:simplefit-gear@outlook.cz" class="underline text-cyan-400">simplefit-gear@outlook.cz</a><br>` +
+            `💬 <b>WhatsApp:</b> napište nám přímo přes tlačítko WhatsApp v pravém dolním rohu.<br><br>` +
+            `Pokud už byla zásilka odeslána, můžete zboží po doručení jednoduše vrátit přes náš <a href="formul_pro_vr_cen_reklamaci.html" class="underline text-cyan-400">reklamační formulář</a>.`,
+            'bot'
+        );
+    }, 250);
+    return;
+}
         // 1) Zákazník klikl na "Kde je má objednávka?" nebo se na ni zeptal
         if (isOrderTrackingIntent(questionText)) {
             awaitingOrderCode = true;
