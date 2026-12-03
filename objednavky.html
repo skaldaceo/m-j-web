@@ -235,7 +235,7 @@
                                             '<div class="text-white font-extrabold text-sm mt-2">Celkem k úhradě: ' + Math.round(Number(order.total_price)).toLocaleString('cs-CZ') + ' Kč</div>' +
                                         '</div>' +
                                         '<div class="bg-white p-2 rounded-xl shadow-lg border border-gray-700">' +
-                                            '<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent('SPD*1.0*ACC:CZ4555000000000779805004*AM:' + Math.round(Number(order.total_price)) + '.00*CC:CZK*X-VS:' + (order.id ? order.id.replace(/[^0-9]/g, '').substring(0, 10) : '1001')) + '" alt="QR Platba" class="w-20 h-20 object-contain">' +
+                                            '<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent('SPD*1.0*ACC:CZ4555000000000779805004*AM:' + Math.round(Number(order.total_price)) + '.00*CC:CZK*X-VS:' + (order.order_number ? order.order_number : (order.id ? order.id.replace(/[^0-9]/g, '').substring(0, 10) : '2600001')) + '" alt="QR Platba" class="w-20 h-20 object-contain">' +
                                         '</div>' +
                                     '</div>' 
                                 : ''}
