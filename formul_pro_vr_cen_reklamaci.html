@@ -423,25 +423,27 @@
                         return;
                     }
 
-                    const matchedOrder = (orders || []).find(order => 
-                        order.id && order.id.toLowerCase().startsWith(searchQuery)
-                    );
+                   const cleanSearch = searchQuery.replace(/[^0-9a-zA-Z-]/g, '').toLowerCase();
+const matchedOrder = (orders || []).find(order =>
+    (order.order_number && String(order.order_number) === cleanSearch) ||
+    (order.id && order.id.toLowerCase().startsWith(cleanSearch))
+);
 
-                    if (!matchedOrder) {
-                        orderProductsContainer.classList.add('hidden');
-                        orderErrorText.textContent = 'Objednávka s tímto číslem nebyla nalezena.';
-                        orderErrorText.classList.remove('hidden');
-                        return;
-                    }
+if (!matchedOrder) {
+    orderProductsContainer.classList.add('hidden');
+    orderErrorText.textContent = 'Objednávka s tímto číslem nebyla nalezena.';
+    orderErrorText.classList.remove('hidden');
+    return;
+}
 
-                    currentMatchedOrder = matchedOrder;
+currentMatchedOrder = matchedOrder;
 
-                    const shortId = '#' + matchedOrder.id.slice(0, 8);
-                    const formattedDate = matchedOrder.created_at 
-                        ? new Date(matchedOrder.created_at).toLocaleDateString('cs-CZ') 
-                        : '';
-                    
-                    orderMetaInfo.textContent = `Objednávka ${shortId}${formattedDate ? ' • Vytvořeno: ' + formattedDate : ''}`;
+const displayOrderNum = matchedOrder.order_number ? String(matchedOrder.order_number) : matchedOrder.id.slice(0, 8);
+const formattedDate = matchedOrder.created_at
+    ? new Date(matchedOrder.created_at).toLocaleDateString('cs-CZ')
+    : '';
+
+orderMetaInfo.textContent = `Objednávka ${displayOrderNum}${formattedDate ? ' • Vytvořeno: ' + formattedDate : ''}`;
 
                     let rawItems = matchedOrder.items 
                         || matchedOrder.products 
