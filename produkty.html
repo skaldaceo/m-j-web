@@ -1789,7 +1789,8 @@
                 container.innerHTML = orders.map(order => {
                     const date = new Date(order.created_at).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                     const itemsCount = Array.isArray(order.cart_items) ? order.cart_items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
-                    const vs = order.id.replace(/[^0-9]/g, '').substring(0, 10) || '1001';
+                    const orderNumber = order.order_number ? String(order.order_number) : order.id.slice(0, 8);
+                    const vs = order.order_number ? String(order.order_number) : (order.id.replace(/[^0-9]/g, '').substring(0, 10) || '2600001');
                     const numericAmount = Math.round(Number(order.total_price));
                     const spdData = `SPD*1.0*ACC:CZ4555000000000779805004*AM:${numericAmount}.00*CC:CZK*X-VS:${vs}`;
                     const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(spdData)}`;
