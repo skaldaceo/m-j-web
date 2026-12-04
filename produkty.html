@@ -810,7 +810,7 @@
         let currentFilter = 'all';
         let currentSort = 'top';
 
-        // Nejžádanější produkty (filtruje se podle aktivní podkategorie)
+       // Nejžádanější produkty (filtruje se podle aktivní podkategorie)
         function renderTopProducts() {
             const container = document.getElementById('top-products-list');
             const heading = document.getElementById('top-products-heading');
@@ -831,14 +831,14 @@
             }
 
             container.innerHTML = topItems.map(item => `
-                <div class="flex justify-between items-center bg-[#12151b] px-4 py-3 rounded-xl border border-gray-800/60 hover:border-cyan-400/40 transition-all cursor-pointer" onclick="handleTopRowClick('${item.id}', '${item.name}', ${item.price}, './logo.jpeg', event)">
-                    <div class="flex items-center space-x-3">
-                        <i class="fa-solid ${item.icon} text-cyan-400 text-lg w-6 text-center"></i>
-                        <span class="text-white font-semibold text-sm">${item.name}</span>
+                <div class="flex justify-between items-center gap-3 bg-[#12151b] px-3.5 sm:px-4 py-3 rounded-xl border border-gray-800/60 hover:border-cyan-400/40 transition-all cursor-pointer" onclick="handleTopRowClick('${item.id}', '${item.name}', ${item.price}, './logo.jpeg', event)">
+                    <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                        <i class="fa-solid ${item.icon} text-cyan-400 text-base sm:text-lg w-6 text-center flex-shrink-0"></i>
+                        <span class="text-white font-semibold text-xs sm:text-sm leading-snug">${item.name}</span>
                     </div>
-                    <div class="flex items-center space-x-4">
-                        <span class="font-bold text-cyan-400 text-sm">${item.price.toLocaleString('cs-CZ')} Kč</span>
-                        <button type="button" class="top-row-cart-btn bg-gray-800 hover:bg-cyan-400 hover:text-gray-900 text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors text-xs">
+                    <div class="flex items-center space-x-3 sm:space-x-4 flex-shrink-0">
+                        <span class="font-bold text-cyan-400 text-xs sm:text-sm whitespace-nowrap">${item.price.toLocaleString('cs-CZ')} Kč</span>
+                        <button type="button" class="top-row-cart-btn bg-gray-800 hover:bg-cyan-400 hover:text-gray-900 text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors text-xs flex-shrink-0">
                             <i class="fa-solid fa-cart-plus"></i>
                         </button>
                     </div>
