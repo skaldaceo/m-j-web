@@ -1865,9 +1865,14 @@
                     <div class="text-[11px] text-emerald-400 font-medium">Online • Rychlé odpovědi</div>
                 </div>
             </div>
-            <button type="button" onclick="toggleFaqBot()" class="text-gray-400 hover:text-white transition-colors p-1">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
+            <div class="flex items-center gap-1">
+                <button type="button" onclick="clearFaqChatHistory()" title="Vymazat historii chatu" class="text-gray-500 hover:text-red-400 transition-colors p-1.5 text-xs">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+                <button type="button" onclick="toggleFaqBot()" class="text-gray-400 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Historie zpráv -->
@@ -1910,17 +1915,142 @@
         </form>
     </div>
 
-    <!-- Plovoucí spouštěcí tlačítko v rohu -->
-    <div class="flex justify-end">
+    <!-- Plovoucí spouštěcí tlačítko v rohu + notifikační bublina -->
+    <div class="flex items-center justify-end gap-3">
+        <!-- Bublina "1 nová zpráva" -->
+        <div id="faq-bot-toast" onclick="toggleFaqBot()"
+            class="hidden cursor-pointer bg-[#1a1d24] border border-cyan-500/50 text-white text-xs font-semibold px-3.5 py-2 rounded-2xl rounded-br-sm shadow-xl flex items-center gap-2 transition-all duration-300 hover:border-[#00E5FF]">
+            <span class="w-2 h-2 rounded-full bg-[#00E5FF] animate-ping"></span>
+            <span>1 nová zpráva</span>
+        </div>
+
         <button type="button" id="faq-bot-toggle-btn" onclick="toggleFaqBot()" aria-label="Otevřít FAQ chat"
             class="w-14 h-14 rounded-full bg-[#00E5FF] hover:bg-cyan-300 text-gray-900 shadow-lg shadow-cyan-500/30 flex items-center justify-center transition-transform hover:scale-105 focus:outline-none relative">
             <i id="faq-bot-icon" class="fa-solid fa-comments text-2xl"></i>
+            <!-- Červený odznak "1" -->
+            <span id="faq-bot-badge"
+                class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[11px] font-extrabold flex items-center justify-center border-2 border-[#0f1115] shadow-md">
+                1
+            </span>
         </button>
     </div>
 </div>
 
 <script>
-    let awaitingOrderCode = false;
+    const FAQ_STORAGE_KEY = 'simplefit_faq_chat_history_v1';
+    const FAQ_STATE_KEY = 'simplefit_faq_awaiting_code_v1';
+    const FAQ_NOTIF_DISMISSED_KEY = 'simplefit_faq_notif_dismissed_v1';
+
+    let awaitingOrderCode = sessionStorage.getItem(FAQ_STATE_KEY) === 'true';
+
+    // Jemné cinknutí přes Web Audio API (bez externího MP3 souboru)
+    function playFaqDingSound() {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => {});
+            }
+
+            const now = ctx.currentTime;
+            // První jemný tón (E6)
+            const osc1 = ctx.createOscillator();
+            const gain1 = ctx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(1318.5, now);
+            gain1.gain.setValueAtTime(0.001, now);
+            gain1.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+            gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+            osc1.connect(gain1);
+            gain1.connect(ctx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.36);
+
+            // Druhý vyšší tón (G#6) pro příjemný "cink" efekt
+            const osc2 = ctx.createOscillator();
+            const gain2 = ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(1661.2, now + 0.11);
+            gain2.gain.setValueAtTime(0.001, now + 0.11);
+            gain2.gain.exponentialRampToValueAtTime(0.07, now + 0.13);
+            gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+            osc2.connect(gain2);
+            gain2.connect(ctx.destination);
+            osc2.start(now + 0.11);
+            osc2.stop(now + 0.56);
+        } catch (e) {
+            // Prohlížeč nepovolil zvuk před interakcí uživatele
+        }
+    }
+
+    function showFaqNotification() {
+        const win = document.getElementById('faq-bot-window');
+        if (win && !win.classList.contains('hidden')) return;
+        if (sessionStorage.getItem(FAQ_NOTIF_DISMISSED_KEY) === 'true') return;
+
+        const badge = document.getElementById('faq-bot-badge');
+        const toast = document.getElementById('faq-bot-toast');
+        const btn = document.getElementById('faq-bot-toggle-btn');
+
+        badge?.classList.remove('hidden');
+        toast?.classList.remove('hidden');
+        btn?.classList.add('animate-bounce');
+        setTimeout(() => btn?.classList.remove('animate-bounce'), 1800);
+
+        playFaqDingSound();
+    }
+
+    function hideFaqNotification() {
+        document.getElementById('faq-bot-badge')?.classList.add('hidden');
+        document.getElementById('faq-bot-toast')?.classList.add('hidden');
+        document.getElementById('faq-bot-toggle-btn')?.classList.remove('animate-bounce');
+        sessionStorage.setItem(FAQ_NOTIF_DISMISSED_KEY, 'true');
+    }
+
+    function setAwaitingOrderCode(val) {
+        awaitingOrderCode = val;
+        sessionStorage.setItem(FAQ_STATE_KEY, val ? 'true' : 'false');
+    }
+
+    function saveFaqMessageToStorage(text, sender) {
+        try {
+            const existing = JSON.parse(sessionStorage.getItem(FAQ_STORAGE_KEY) || '[]');
+            existing.push({ text, sender });
+            sessionStorage.setItem(FAQ_STORAGE_KEY, JSON.stringify(existing.slice(-50)));
+        } catch (e) {}
+    }
+
+    function restoreFaqHistory() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(FAQ_STORAGE_KEY) || '[]');
+            if (Array.isArray(saved) && saved.length > 0) {
+                saved.forEach(msg => {
+                    appendFaqMessage(msg.text, msg.sender, false);
+                });
+            }
+            if (awaitingOrderCode) {
+                const inputEl = document.getElementById('faq-bot-input');
+                if (inputEl) inputEl.placeholder = 'Vložte kód objednávky...';
+            }
+        } catch (e) {}
+    }
+
+    function clearFaqChatHistory() {
+        sessionStorage.removeItem(FAQ_STORAGE_KEY);
+        setAwaitingOrderCode(false);
+        const inputEl = document.getElementById('faq-bot-input');
+        if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
+
+        const container = document.getElementById('faq-bot-messages');
+        if (container) {
+            container.innerHTML = `
+                <div class="bg-[#1a1d24] border border-gray-800 text-gray-200 p-3 rounded-2xl rounded-tl-sm max-w-[88%]">
+                    Ahoj! 👋 Jsem virtuální asistent <strong>SimpleFit Gear</strong>. Vyber si jednu z nejčastějších otázek níže nebo mi napiš, s čím potřebuješ poradit:
+                </div>
+            `;
+        }
+    }
 
     // Znalostní báze FAQ
     const faqKnowledgeBase = [
@@ -1931,7 +2061,6 @@
         {
             keywords: ['sleva', 'slevu', 'kupon', 'kupón', 'kod', 'kód', 'club', '5%', '5 %'],
             answer: 'Slevu <strong>5 % na první nákup</strong> získáš registrací do našeho věrnostního programu <strong>SimpleFit Club</strong> dole v patičce webu při přihlášení k odběru newsletter. Podmínkou je úspěšná registrace na našem webu. Po splnění všech podmínek ti přijde na email tvůj unikátní kód, který můžeš použít v košíku na svojí první objednávku.'
-        },
         },
         {
             keywords: ['reklamace', 'vraceni', 'vrácení', 'servis', 'zaruka', 'záruka', 'rozbite', 'rozbité', 'odstoupeni', 'odstoupení', 'koss'],
@@ -1959,7 +2088,10 @@
         const isHidden = win.classList.contains('hidden');
         if (isHidden) {
             win.classList.remove('hidden');
+            hideFaqNotification();
             if (icon) icon.className = 'fa-solid fa-chevron-down text-xl';
+            const container = document.getElementById('faq-bot-messages');
+            if (container) container.scrollTop = container.scrollHeight;
             document.getElementById('faq-bot-input')?.focus();
         } else {
             win.classList.add('hidden');
@@ -1967,7 +2099,7 @@
         }
     }
 
-    function appendFaqMessage(text, sender) {
+    function appendFaqMessage(text, sender, shouldSave = true) {
         const container = document.getElementById('faq-bot-messages');
         if (!container) return null;
 
@@ -1982,73 +2114,78 @@
 
         container.appendChild(bubble);
         container.scrollTop = container.scrollHeight;
+
+        if (shouldSave) {
+            saveFaqMessageToStorage(text, sender);
+        }
         return bubble;
     }
 
     // Vyhledání objednávky v Supabase podle celého nebo zkráceného kódu
     async function lookupOrderStatus(rawCode) {
-    const cleanCode = rawCode.replace(/[^0-9a-zA-Z-]/g, '').trim();
-    const loadingBubble = appendFaqMessage('<i class="fa-solid fa-spinner fa-spin text-[#00E5FF] mr-1.5"></i> Vyhledávám objednávku...', 'bot');
+        const cleanCode = rawCode.replace(/[^0-9a-zA-Z-]/g, '').trim();
+        const loadingBubble = appendFaqMessage('<i class="fa-solid fa-spinner fa-spin text-[#00E5FF] mr-1.5"></i> Vyhledávám objednávku...', 'bot', false);
 
-    try {
-        if (typeof supabaseClient === 'undefined') {
-            throw new Error('Databáze není připojena.');
-        }
+        try {
+            if (typeof supabaseClient === 'undefined') {
+                throw new Error('Databáze není připojena.');
+            }
 
-        let matchedOrder = null;
+            let matchedOrder = null;
 
-        // 1) Hledání podle nového čísla objednávky (např. 2600001)
-        if (/^\d+$/.test(cleanCode)) {
-            const { data, error } = await supabaseClient
-                .from('orders')
-                .select('id, order_number, status')
-                .eq('order_number', Number(cleanCode))
-                .maybeSingle();
-            if (error) throw error;
-            matchedOrder = data;
-        } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanCode)) {
-            // 2) Záložní hledání pro starší objednávky podle UUID
-            const { data, error } = await supabaseClient
-                .from('orders')
-                .select('id, order_number, status')
-                .eq('id', cleanCode)
-                .maybeSingle();
-            if (error) throw error;
-            matchedOrder = data;
-        }
+            // 1) Hledání podle nového čísla objednávky (např. 2600001)
+            if (/^\d+$/.test(cleanCode)) {
+                const { data, error } = await supabaseClient
+                    .from('orders')
+                    .select('id, order_number, status')
+                    .eq('order_number', Number(cleanCode))
+                    .maybeSingle();
+                if (error) throw error;
+                matchedOrder = data;
+            } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanCode)) {
+                // 2) Záložní hledání pro starší objednávky podle UUID
+                const { data, error } = await supabaseClient
+                    .from('orders')
+                    .select('id, order_number, status')
+                    .eq('id', cleanCode)
+                    .maybeSingle();
+                if (error) throw error;
+                matchedOrder = data;
+            }
 
-        loadingBubble?.remove();
+            loadingBubble?.remove();
 
-        if (!matchedOrder) {
+            if (!matchedOrder) {
+                appendFaqMessage(
+                    'Objednávku s tímto číslem se nepodařilo najít. Zkontrolujte prosím správnost čísla objednávky (např. <strong>2600001</strong> — najdete ho v potvrzovacím e-mailu nebo v sekci <strong>Profil → Objednávky</strong>) a zkuste to znovu.',
+                    'bot'
+                );
+                return;
+            }
+
+            const status = (matchedOrder.status || 'nová').trim().toLowerCase();
+            let statusReply = '';
+
+            if (status === 'nová' || status === 'nova') {
+                statusReply = 'Momentálně probíhá zpracování Vaší platby, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
+            } else if (status === 'zaplacená' || status === 'zaplacena') {
+                statusReply = 'Momentálně připravujeme Vaší objednávku k odeslání, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
+            } else if (status === 'odeslaná' || status === 'odeslana') {
+                statusReply = 'Momentálně byla Vaše objednávka odeslána a je v přepravě u dopravce, sledujte prosím tracking své objednávky. Odkaz Vám přišel na registrovanou emailovou adresu.';
+            } else {
+                statusReply = `Aktuální stav Vaší objednávky (${matchedOrder.order_number}) je: <strong class="text-[#00E5FF]">${matchedOrder.status}</strong>.`;
+            }
+
+            appendFaqMessage(statusReply, 'bot');
+        } catch (err) {
+            loadingBubble?.remove();
             appendFaqMessage(
-                'Objednávku s tímto číslem se nepodařilo najít. Zkontrolujte prosím správnost čísla objednávky (např. <strong>2600001</strong> — najdete ho v potvrzovacím e-mailu nebo v sekci <strong>Profil → Objednávky</strong>) a zkuste to znovu.',
+                'Nepodařilo se ověřit stav objednávky. Podívejte se prosím do svého účtu v sekci <strong>Profil → Objednávky</strong> nebo nám napište na <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.',
                 'bot'
             );
-            return;
         }
-
-        const status = (matchedOrder.status || 'nová').trim().toLowerCase();
-        let statusReply = '';
-
-        if (status === 'nová' || status === 'nova') {
-            statusReply = 'Momentálně probíhá zpracování Vaší platby, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
-        } else if (status === 'zaplacená' || status === 'zaplacena') {
-            statusReply = 'Momentálně připravujeme Vaší objednávku k odeslání, prosíme, sledujte svoji emailovou schránku nebo v Profilu v políčku Objednávky sledujte status objednávky.';
-        } else if (status === 'odeslaná' || status === 'odeslana') {
-            statusReply = 'Momentálně byla Vaše objednávka odeslána a je v přepravě u dopravce, sledujte prosím tracking své objednávky. Odkaz Vám přišel na registrovanou emailovou adresu.';
-        } else {
-            statusReply = `Aktuální stav Vaší objednávky (${matchedOrder.order_number}) je: <strong class="text-[#00E5FF]">${matchedOrder.status}</strong>.`;
-        }
-
-        appendFaqMessage(statusReply, 'bot');
-    } catch (err) {
-        loadingBubble?.remove();
-        appendFaqMessage(
-            'Nepodařilo se ověřit stav objednávky. Podívejte se prosím do svého účtu v sekci <strong>Profil → Objednávky</strong> nebo nám napište na <a href="mailto:simplefit-gear@outlook.cz" class="text-[#00E5FF] underline font-semibold">simplefit-gear@outlook.cz</a>.',
-            'bot'
-        );
     }
-}
+
     function findFaqAnswer(query) {
         const normalized = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         
@@ -2087,31 +2224,33 @@
     function askFaqQuestion(questionText) {
         appendFaqMessage(questionText, 'user');
         const inputEl = document.getElementById('faq-bot-input');
+
         // 0) Storno objednávky -> odkaz na e-mail / WhatsApp
         const lowerQuestion = questionText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         if (lowerQuestion.includes('storno') || lowerQuestion.includes('zrusit objednavku') || lowerQuestion.includes('zruseni objednavky')) {
-        awaitingOrderCode = false;
-        if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
+            setAwaitingOrderCode(false);
+            if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
 
-    const orderNumMatch = questionText.match(/\b(26\d{5,})\b/);
-    const orderNote = orderNumMatch 
-        ? ` (uveďte prosím číslo objednávky <b>${orderNumMatch[1]}</b>)` 
-        : ' (nezapomeňte uvést číslo vaší objednávky, např. <b>2600001</b>)';
+            const orderNumMatch = questionText.match(/\b(26\d{5,})\b/);
+            const orderNote = orderNumMatch 
+                ? ` (uveďte prosím číslo objednávky <b>${orderNumMatch[1]}</b>)` 
+                : ' (nezapomeňte uvést číslo vaší objednávky, např. <b>2600001</b>)';
 
-    setTimeout(() => {
-        appendFaqMessage(
-            `Pro stornování objednávky nás prosím co nejdříve kontaktujte${orderNote}:<br><br>` +
-            `📧 <b>E-mail:</b> <a href="mailto:simplefit-gear@outlook.cz" class="underline text-cyan-400">simplefit-gear@outlook.cz</a><br>` +
-            `💬 <b>WhatsApp:</b> napište nám přímo přes tlačítko WhatsApp v pravém dolním rohu.<br><br>` +
-            `Pokud už byla zásilka odeslána, můžete zboží po doručení jednoduše vrátit přes náš <a href="formul_pro_vr_cen_reklamaci.html" class="underline text-cyan-400">reklamační formulář</a>.`,
-            'bot'
-        );
-    }, 250);
-    return;
-}
+            setTimeout(() => {
+                appendFaqMessage(
+                    `Pro stornování objednávky nás prosím co nejdříve kontaktujte${orderNote}:<br><br>` +
+                    `📧 <b>E-mail:</b> <a href="mailto:simplefit-gear@outlook.cz" class="underline text-cyan-400">simplefit-gear@outlook.cz</a><br>` +
+                    `💬 <b>WhatsApp:</b> napište nám přímo přes tlačítko WhatsApp v pravém dolním rohu.<br><br>` +
+                    `Pokud už byla zásilka odeslána, můžete zboží po doručení jednoduše vrátit přes náš <a href="formul_pro_vr_cen_reklamaci.html" class="underline text-cyan-400">reklamační formulář</a>.`,
+                    'bot'
+                );
+            }, 250);
+            return;
+        }
+
         // 1) Zákazník klikl na "Kde je má objednávka?" nebo se na ni zeptal
         if (isOrderTrackingIntent(questionText)) {
-            awaitingOrderCode = true;
+            setAwaitingOrderCode(true);
             if (inputEl) {
                 inputEl.placeholder = 'Vložte kód objednávky...';
                 inputEl.focus();
@@ -2132,12 +2271,12 @@
             );
 
             if (!looksLikeAnotherFaq) {
-                awaitingOrderCode = false;
+                setAwaitingOrderCode(false);
                 if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
                 lookupOrderStatus(questionText);
                 return;
             } else {
-                awaitingOrderCode = false;
+                setAwaitingOrderCode(false);
                 if (inputEl) inputEl.placeholder = 'Napište svůj dotaz...';
             }
         }
@@ -2158,6 +2297,14 @@
         input.value = '';
         askFaqQuestion(text);
     }
+
+    // Inicializace historie a spuštění notifikace po 3 vteřinách
+    document.addEventListener('DOMContentLoaded', () => {
+        restoreFaqHistory();
+        setTimeout(() => {
+            showFaqNotification();
+        }, 3000);
+    });
 </script>
 </body>
 </html>
