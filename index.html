@@ -2968,6 +2968,35 @@ document.querySelectorAll('input[name="shipping_method"], input[name="payment_me
             showFaqNotification();
         }, 3000);
     });
+    function toggleMobileMenu() {
+    const menu = document.getElementById('mobile-nav-menu');
+    const icon = document.getElementById('mobile-menu-icon');
+    if (!menu) return;
+
+    const isHidden = menu.classList.contains('hidden');
+    if (isHidden) {
+        menu.classList.remove('hidden');
+        if (icon) icon.className = 'fa-solid fa-xmark text-xl';
+    } else {
+        menu.classList.add('hidden');
+        if (icon) icon.className = 'fa-solid fa-bars text-xl';
+    }
+}
+
+function closeMobileMenu() {
+    const menu = document.getElementById('mobile-nav-menu');
+    const icon = document.getElementById('mobile-menu-icon');
+    if (menu) menu.classList.add('hidden');
+    if (icon) icon.className = 'fa-solid fa-bars text-xl';
+}
+
+function toggleMobileProductsSubmenu() {
+    const sub = document.getElementById('mobile-products-submenu');
+    const chevron = document.getElementById('mobile-products-chevron');
+    if (!sub) return;
+    sub.classList.toggle('hidden');
+    if (chevron) chevron.classList.toggle('rotate-180');
+}
 </script>
 </body>
 </html>
