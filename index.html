@@ -878,6 +878,19 @@ if (cistaCisla.length !== 9) {
     alert('Zadejte prosím platné telefonní číslo o délce 9 číslic (např. 777 777 777).');
     return;
 }
+      // Kontrola platnosti města pro vybranou zemi
+        if (!isCityValid) {
+            showAlert('Nelze registrovat. Zadejte prosím platné město odpovídající vybrané zemi.');
+            return;
+        }
+
+        // Kontrola PSČ pro ČR a Slovensko (přesně 5 číslic)
+        const vybranaZeme = document.getElementById('country')?.value || 'CZ';
+        const fakturacniPsc = (document.getElementById('reg-psc')?.value || '').replace(/\D/g, '');
+        if ((vybranaZeme === 'CZ' || vybranaZeme === 'SK') && fakturacniPsc.length !== 5) {
+            showAlert('Nelze registrovat. Zadejte prosím platné PSČ o délce 5 číslic (např. 110 00).');
+            return;
+        }
     const telefon = predvolba + ' ' + telefonCislo;
     const firma = document.getElementById('reg-firma').value;
     const ulice = document.getElementById('reg-ulice').value;
