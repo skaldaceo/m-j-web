@@ -728,19 +728,63 @@ let cartTotal = 0;
                 matchMsg.classList.add('hidden');
             }
         }
+function formatCzechZip(input) {
+    const country = document.getElementById('country')?.value || 'CZ';
+    if (country === 'CZ' || country === 'SK') {
+        const digits = input.value.replace(/\D/g, '').slice(0, 5);
+        input.value = digits.length > 3 ? digits.slice(0, 3) + ' ' + digits.slice(3) : digits;
+    } else {
+        input.value = input.value.replace(/[^0-9a-zA-Z\s-]/g, '').slice(0, 10);
+    }
+}
 
-        function validateCity() {
-            const cityInput = document.getElementById('reg-mesto') || document.getElementById('city');
-            const status = document.getElementById('city-status');
-            if(cityInput.value.length > 2) {
-                status.classList.remove('hidden');
-                // Simulace ověření API
-                setTimeout(() => {
-                    status.innerHTML = '<i class="fa-solid fa-check"></i> Město v dané zemi nalezeno';
-                    setTimeout(() => status.classList.add('hidden'), 2000);
-                }, 800);
-            }
+let isCityValid = false;
+
+async function validateCity() {
+    const cityInput = document.getElementById('reg-mesto') || document.getElementById('city');
+    const countrySelect = document.getElementById('country');
+    const status = document.getElementById('city-status');
+    if (!cityInput || !status) return;
+
+    const city = cityInput.value.trim();
+    const countryCode = (countrySelect?.value || 'CZ').toLowerCase();
+
+    if (city.length < 2) {
+        status.classList.add('hidden');
+        isCityValid = false;
+        return;
+    }
+
+    status.className = 'text-xs text-cyan-400 mt-1 flex items-center gap-1.5';
+    status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Ověřuji město ve vybrané zemi...';
+    status.classList.remove('hidden');
+
+    try {
+        const url = `https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(city)}&countrycodes=${encodeURIComponent(countryCode)}&format=json&limit=1`;
+        const response = await fetch(url, {
+            headers: { 'Accept-Language': 'cs' }
+        });
+        const data = await response.json();
+
+        if (Array.isArray(data) && data.length > 0) {
+            isCityValid = true;
+            cityInput.classList.remove('border-red-500');
+            cityInput.classList.add('border-emerald-500');
+            status.className = 'text-xs text-emerald-400 mt-1 flex items-center gap-1.5';
+            status.innerHTML = '<i class="fa-solid fa-check"></i> Město v dané zemi nalezeno';
+        } else {
+            isCityValid = false;
+            cityInput.classList.remove('border-emerald-500');
+            cityInput.classList.add('border-red-500');
+            status.className = 'text-xs text-red-400 mt-1 flex items-center gap-1.5';
+            status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Toto město se ve vybrané zemi nenachází.';
         }
+    } catch (err) {
+        // Záložní stav při výpadku externího API, aby neblokoval registraci
+        isCityValid = true;
+        status.classList.add('hidden');
+    }
+}
 
         function toggleShipping() {
             const form = document.getElementById('shipping-form');
