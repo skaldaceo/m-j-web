@@ -28,11 +28,14 @@
         
         <!-- Header with SimpleFit - GEAR Branding -->
         <div class="relative px-6 py-8 sm:py-10 border-b border-gray-800 flex flex-col items-center text-center bg-[#13151a]">
-            <div class="w-full flex justify-start mb-4 sm:mb-2">
+            <div class="w-full flex justify-between items-center mb-4 sm:mb-2 gap-2">
                 <a href="index.html" class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-300 hover:text-[#00E5FF] bg-[#0b0c10] hover:bg-cyan-950/40 border border-gray-800 hover:border-cyan-500/40 px-3.5 py-2 rounded-xl transition-all">
                     <i class="fa-solid fa-arrow-left text-xs text-[#00E5FF]"></i>
                     <span>Zpět do obchodu</span>
                 </a>
+                <span id="logged-user-badge" class="hidden text-xs text-gray-400 bg-[#0b0c10] border border-gray-800 px-3 py-1.5 rounded-xl truncate max-w-[220px]">
+                    <i class="fa-regular fa-user text-[#00E5FF] mr-1"></i> <span id="logged-user-email-label"></span>
+                </span>
             </div>
 
             <img src="logo.jpg" alt="SimpleFit - GEAR Logo" class="max-h-20 max-w-[240px] mb-4 object-contain drop-shadow-[0_0_15px_rgba(0,229,255,0.3)]" onerror="this.style.display='none'">
@@ -50,8 +53,25 @@
             <h1 class="text-xl sm:text-2xl font-semibold text-white">Formulář pro vrácení / reklamaci zboží</h1>
         </div>
 
+        <!-- Auth Lock Container (pro nepřihlášené uživatele) -->
+        <div id="auth-lock-container" class="hidden p-8 sm:p-12 text-center fade-in space-y-5">
+            <div class="w-16 h-16 bg-red-500/10 border border-red-500/30 rounded-full flex items-center justify-center mx-auto text-red-400 text-2xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Přístup pouze pro přihlášené zákazníky</h2>
+            <p class="text-sm text-gray-400 max-w-md mx-auto leading-relaxed">
+                Reklamační formulář je propojen s vaším zákaznickým účtem, aby bylo možné reklamovat pouze vaše vlastní objednávky. Pro pokračování se prosím přihlaste.
+            </p>
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="index.html" class="w-full sm:w-auto px-6 py-3 bg-[#00E5FF] hover:bg-cyan-400 text-gray-950 font-extrabold rounded-xl transition-all inline-flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Přejít na přihlášení</span>
+                </a>
+            </div>
+        </div>
+
         <!-- Form Area - Single Column Flow -->
-        <div id="form-container" class="p-6 sm:p-10">
+        <div id="form-container" class="hidden p-6 sm:p-10">
             <form id="return-form" class="space-y-6 sm:space-y-8">
                 
                 <!-- 1. Order Number -->
@@ -67,7 +87,7 @@
                             <i class="fa-solid fa-circle-notch fa-spin text-lg"></i>
                         </div>
                     </div>
-                    <p id="order-helper-text" class="text-xs text-gray-500">Zadejte číslo vaší objednávky pro načtení zakoupených produktů.</p>
+                    <p id="order-helper-text" class="text-xs text-gray-500">Zadejte číslo vaší objednávky vytvořené pod tímto účtem.</p>
                     <p id="order-error-text" class="hidden text-xs text-red-400 font-medium"></p>
                 </div>
 
@@ -323,8 +343,58 @@
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentMatchedOrder = null;
+        let authenticatedUserEmail = null;
 
-        document.addEventListener('DOMContentLoaded', () => {
+        // Zjištění přihlášeného uživatele (Supabase Auth + lokální úložiště)
+        async function resolveAuthenticatedUserEmail() {
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                if (data?.session?.user?.email) {
+                    return data.session.user.email.trim().toLowerCase();
+                }
+            } catch (e) {}
+
+            // Kontrola všech klíčů, kam web ukládá přihlášeného uživatele
+            const possibleKeys = ['simplefit_user_email', 'loggedUserEmail', 'userEmail'];
+            for (const key of possibleKeys) {
+                const val = localStorage.getItem(key) || sessionStorage.getItem(key);
+                if (val && val.includes('@')) {
+                    return val.trim().toLowerCase();
+                }
+            }
+
+            try {
+                const userObj = JSON.parse(localStorage.getItem('simplefit_user') || sessionStorage.getItem('simplefit_user') || 'null');
+                if (userObj?.email && userObj.email.includes('@')) {
+                    return userObj.email.trim().toLowerCase();
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const authLockContainer = document.getElementById('auth-lock-container');
+            const formContainer = document.getElementById('form-container');
+            const loggedUserBadge = document.getElementById('logged-user-badge');
+            const loggedUserEmailLabel = document.getElementById('logged-user-email-label');
+
+            authenticatedUserEmail = await resolveAuthenticatedUserEmail();
+
+            // Pokud uživatel není přihlášen, zamkneme formulář
+            if (!authenticatedUserEmail) {
+                authLockContainer.classList.remove('hidden');
+                formContainer.classList.add('hidden');
+                return;
+            }
+
+            // Zobrazíme formulář pro přihlášený účet
+            formContainer.classList.remove('hidden');
+            if (loggedUserBadge && loggedUserEmailLabel) {
+                loggedUserEmailLabel.textContent = authenticatedUserEmail;
+                loggedUserBadge.classList.remove('hidden');
+            }
+
             const orderInput = document.getElementById('order_number');
             const orderLoading = document.getElementById('order-loading');
             const orderErrorText = document.getElementById('order-error-text');
@@ -334,7 +404,6 @@
             const productSelectionError = document.getElementById('product-selection-error');
 
             const form = document.getElementById('return-form');
-            const formContainer = document.getElementById('form-container');
             const successMessage = document.getElementById('success-message');
             const submitBtn = document.getElementById('submit-btn');
             const submitErrorText = document.getElementById('submit-error-text');
@@ -417,9 +486,11 @@
 
             async function fetchOrderFromSupabase(searchQuery) {
                 try {
+                    // Dotaz pouze na objednávky přihlášeného účtu
                     const { data: orders, error } = await supabaseClient
                         .from('orders')
-                        .select('*');
+                        .select('*')
+                        .ilike('customer_email', authenticatedUserEmail);
 
                     orderLoading.classList.add('hidden');
 
@@ -430,33 +501,35 @@
                         return;
                     }
 
-                   const cleanSearch = searchQuery.replace(/[^0-9a-zA-Z-]/g, '').toLowerCase();
-const matchedOrder = (orders || []).find(order =>
-    (order.order_number && String(order.order_number) === cleanSearch) ||
-    (order.id && order.id.toLowerCase().startsWith(cleanSearch))
-);
+                    const cleanSearch = searchQuery.replace(/[^0-9a-zA-Z-]/g, '').toLowerCase();
+                    const matchedOrder = (orders || []).find(order =>
+                        (order.order_number && String(order.order_number).toLowerCase() === cleanSearch) ||
+                        (order.id && order.id.toLowerCase().startsWith(cleanSearch))
+                    );
 
-if (!matchedOrder) {
-    orderProductsContainer.classList.add('hidden');
-    orderErrorText.textContent = 'Objednávka s tímto číslem nebyla nalezena.';
-    orderErrorText.classList.remove('hidden');
-    return;
-}
+                    // Dvojitá kontrola vlastnictví objednávky
+                    if (!matchedOrder || (matchedOrder.customer_email || '').trim().toLowerCase() !== authenticatedUserEmail) {
+                        orderProductsContainer.classList.add('hidden');
+                        orderErrorText.textContent = 'Objednávka s tímto číslem nebyla pod vaším účtem nalezena.';
+                        orderErrorText.classList.remove('hidden');
+                        return;
+                    }
 
-currentMatchedOrder = matchedOrder;
+                    currentMatchedOrder = matchedOrder;
 
-const displayOrderNum = matchedOrder.order_number ? String(matchedOrder.order_number) : matchedOrder.id.slice(0, 8);
-const formattedDate = matchedOrder.created_at
-    ? new Date(matchedOrder.created_at).toLocaleDateString('cs-CZ')
-    : '';
+                    const displayOrderNum = matchedOrder.order_number ? String(matchedOrder.order_number) : matchedOrder.id.slice(0, 8);
+                    const formattedDate = matchedOrder.created_at
+                        ? new Date(matchedOrder.created_at).toLocaleDateString('cs-CZ')
+                        : '';
 
-orderMetaInfo.textContent = `Objednávka ${displayOrderNum}${formattedDate ? ' • Vytvořeno: ' + formattedDate : ''}`;
+                    orderMetaInfo.textContent = `Objednávka ${displayOrderNum}${formattedDate ? ' • Vytvořeno: ' + formattedDate : ''}`;
 
                     let rawItems = matchedOrder.items 
                         || matchedOrder.products 
                         || matchedOrder.cart 
                         || matchedOrder.order_items 
                         || matchedOrder.zbozi 
+                        || matchedOrder.cart_items
                         || [];
 
                     if (typeof rawItems === 'string') {
@@ -553,8 +626,8 @@ orderMetaInfo.textContent = `Objednávka ${displayOrderNum}${formattedDate ? ' �
                 e.preventDefault();
                 submitErrorText.classList.add('hidden');
 
-                if (!currentMatchedOrder) {
-                    orderErrorText.textContent = 'Zadejte prosím platné číslo existující objednávky.';
+                if (!authenticatedUserEmail || !currentMatchedOrder || (currentMatchedOrder.customer_email || '').trim().toLowerCase() !== authenticatedUserEmail) {
+                    orderErrorText.textContent = 'Zadejte prosím platné číslo objednávky patřící k vašemu účtu.';
                     orderErrorText.classList.remove('hidden');
                     orderInput.focus();
                     return;
@@ -590,7 +663,7 @@ orderMetaInfo.textContent = `Objednávka ${displayOrderNum}${formattedDate ? ' �
                             order_id: currentMatchedOrder.id,
                             order_short_id: shortOrderId,
                             customer_name: currentMatchedOrder.customer_name || null,
-                            customer_email: currentMatchedOrder.customer_email || null,
+                            customer_email: authenticatedUserEmail,
                             selected_products: selectedProducts,
                             return_method: returnMethod,
                             return_reason: returnReason,
@@ -605,16 +678,6 @@ orderMetaInfo.textContent = `Objednávka ${displayOrderNum}${formattedDate ? ' �
                         submitErrorText.textContent = 'Nepodařilo se uložit požadavek. Zkuste to prosím znovu.';
                         submitErrorText.classList.remove('hidden');
                         return;
-                    }
-
-                    // Uložení RA kódu a e-mailu do localStorage pro okamžité zobrazení v profilu
-                    const savedRaCodes = JSON.parse(localStorage.getItem('simplefit_ra_codes') || '[]');
-                    if (!savedRaCodes.includes(raCode)) {
-                        savedRaCodes.push(raCode);
-                        localStorage.setItem('simplefit_ra_codes', JSON.stringify(savedRaCodes));
-                    }
-                    if (currentMatchedOrder.customer_email) {
-                        localStorage.setItem('simplefit_user_email', currentMatchedOrder.customer_email);
                     }
 
                     generatedRaCodeEl.textContent = raCode;
