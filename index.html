@@ -1405,8 +1405,13 @@ function goToStep(step) {
 }
 
 // Přepínání kroků (1. Produkty -> 2. Doprava a platba -> 3. Kontaktní údaje -> 4. Shrnutí)
-function nextCheckoutStep() {
+async function nextCheckoutStep() {
     if (currentStep === 1) {
+        const isLogged = await isCustomerAuthenticated();
+        if (!isLogged && !guestCheckoutApproved) {
+            document.getElementById('checkout-auth-prompt-modal')?.classList.remove('hidden');
+            return;
+        }
         currentStep = 2;
         updateStepUI();
     } else if (currentStep === 2) {
