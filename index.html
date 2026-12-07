@@ -3124,15 +3124,23 @@ function handleGoToLoginOrRegister() {
     sessionStorage.setItem('return_to_checkout_step2', 'true');
 
     // Zavře modál košíku (pokud je otevřený) a otevře modál přihlášení/registrace
+    function handleGoToLoginOrRegister() {
+    closeCheckoutAuthPrompt();
+
+    // Uložíme si příznak, aby se po úspěšném přihlášení/registraci zákazník vrátil rovnou do pokladny
+    sessionStorage.setItem('return_to_checkout_step2', 'true');
+
+    // Zavře modální okno košíku (najdeme nejbližší nadřazený kontejner pokladny)
+    const stepNextBtn = document.getElementById('step-next-btn');
+    if (stepNextBtn) {
+        const cartOverlay = stepNextBtn.closest('.fixed') || stepNextBtn.closest('[id*="cart"]');
+        if (cartOverlay) cartOverlay.classList.add('hidden');
+    }
     if (typeof closeCartModal === 'function') closeCartModal();
-    if (typeof openAuthModal === 'function') {
-        openAuthModal();
-    } else if (typeof openLoginModal === 'function') {
-        openLoginModal();
-    } else {
-        // Záložní otevření přihlašovacího modálu podle jeho ID v HTML
-        const authModal = document.getElementById('auth-modal') || document.getElementById('login-modal');
-        if (authModal) authModal.classList.remove('hidden');
+
+    // Spustí stejnou funkci jako kliknutí na ikonu Profil v horní liště
+    if (typeof handleProfileClick === 'function') {
+        handleProfileClick();
     }
 }
 
