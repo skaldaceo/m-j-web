@@ -3054,6 +3054,30 @@ function toggleMobileProductsSubmenu() {
     sub.classList.toggle('hidden');
     if (chevron) chevron.classList.toggle('rotate-180');
 }
+async function checkAuthBeforeReturnForm(e) {
+    // 1. Zkontrolujeme Supabase Auth session nebo uložený přihlášený e-mail
+    let isLoggedIn = false;
+    try {
+        if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data?.session?.user?.email) isLoggedIn = true;
+        }
+    } catch (err) {}
+
+    const storedEmail = localStorage.getItem('simplefit_user_email') || sessionStorage.getItem('simplefit_user_email');
+    if (storedEmail && storedEmail.includes('@')) {
+        isLoggedIn = true;
+    }
+
+    if (!isLoggedIn) {
+        if (e) e.preventDefault();
+        alert('Pro vyplnění reklamačního formuláře se musíte nejprve přihlásit ke svému účtu.');
+        // Pokud máš funkci na otevření přihlašovacího okna, můžeš ji rovnou zavolat:
+        if (typeof openLoginModal === 'function') openLoginModal();
+        return false;
+    }
+    return true;
+}
 </script>
 </body>
 </html>
