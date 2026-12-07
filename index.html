@@ -3083,6 +3083,145 @@ async function checkAuthBeforeReturnForm(e) {
     }
     return true;
 }
+    let guestCheckoutApproved = false;
+
+// Zjistí, zda je zákazník přihlášený
+async function isCustomerAuthenticated() {
+    try {
+        if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data?.session?.user?.email) return true;
+        }
+    } catch (e) {}
+
+    const storedEmail = localStorage.getItem('simplefit_user_email') || sessionStorage.getItem('simplefit_user_email');
+    return Boolean(storedEmail && storedEmail.includes('@'));
+}
+
+// Zavolej tuto funkci při kliknutí na tlačítko "Pokračovat" v košíku (přechod na krok 2: Doprava a platba)
+async function proceedFromCartToShipping() {
+    const loggedIn = await isCustomerAuthenticated();
+
+    if (loggedIn || guestCheckoutApproved) {
+        // Zákazník je přihlášený nebo už zvolil nákup bez registrace -> pustíme ho rovnou na Dopravu a platbu
+        goToCheckoutStep2();
+        return;
+    }
+
+    // Zákazník není přihlášený -> otevřeme výzvu
+    document.getElementById('checkout-auth-prompt-modal')?.classList.remove('hidden');
+}
+
+function closeCheckoutAuthPrompt() {
+    document.getElementById('checkout-auth-prompt-modal')?.classList.add('hidden');
+}
+
+// 1. tlačítko: Chci se Registrovat / Přihlásit
+function handleGoToLoginOrRegister() {
+    closeCheckoutAuthPrompt();
+
+    // Uložíme si příznak, aby se po úspěšném přihlášení/registraci zákazník vrátil rovnou do pokladny
+    sessionStorage.setItem('return_to_checkout_step2', 'true');
+
+    // Zavře modál košíku (pokud je otevřený) a otevře modál přihlášení/registrace
+    if (typeof closeCartModal === 'function') closeCartModal();
+    if (typeof openAuthModal === 'function') {
+        openAuthModal();
+    } else if (typeof openLoginModal === 'function') {
+        openLoginModal();
+    } else {
+        // Záložní otevření přihlašovacího modálu podle jeho ID v HTML
+        const authModal = document.getElementById('auth-modal') || document.getElementById('login-modal');
+        if (authModal) authModal.classList.remove('hidden');
+    }
+}
+
+// 2. tlačítko: Pokračovat bez Registrace / Přihlášení
+function handleContinueAsGuest() {
+    guestCheckoutApproved = true;
+    closeCheckoutAuthPrompt();
+    goToCheckoutStep2();
+}
+
+// Přepnutí pokladny na krok 2 (Doprava a platba) - napoj na tvoji stávající funkci krokování
+function goToCheckoutStep2() {
+    if (typeof setCheckoutStep === 'function') {
+        setCheckoutStep(2);
+    } else if (typeof nextCheckoutStep === 'function') {
+        nextCheckoutStep();
+    }
+}
 </script>
+    
+    <!-- Modální okno: Výzva k přihlášení / registraci před krokem Doprava a platba -->
+<div id="checkout-auth-prompt-modal" class="fixed inset-0 z-[70] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#161920] border border-gray-800 rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
+        
+        <!-- Horní lišta okna -->
+        <div class="px-6 py-5 bg-[#13151a] border-b border-gray-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-[#00E5FF]">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Rychlejší pokladna</span>
+            </div>
+            <button type="button" onclick="closeCheckoutAuthPrompt()" aria-label="Zavřít" class="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800 transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Obsah okna -->
+        <div class="p-6 sm:p-8 space-y-6">
+            <div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                    Máte u nás vytvořený účet?
+                </h3>
+                <p class="text-sm sm:text-base text-gray-300 mt-1.5 leading-relaxed">
+                    Zaregistruj / Přihlaš se a urychli si nákup.
+                </p>
+            </div>
+
+            <!-- Výhody registrace -->
+            <div class="bg-[#0b0c10] border border-gray-800 rounded-xl p-4 sm:p-5 space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Výhody zákaznického účtu SimpleFit Gear:</p>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-gray-200">
+                    <li class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-bolt text-[#00E5FF] mt-0.5 flex-shrink-0"></i>
+                        <span><strong class="text-white">Předvyplněné údaje:</strong> Adresa i kontakt se načtou automaticky bez zdlouhavého vypisování.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-box-open text-[#00E5FF] mt-0.5 flex-shrink-0"></i>
+                        <span><strong class="text-white">Přehled objednávek:</strong> Všechny své nákupy, faktury a stav doručení máte na jednom místě.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-rotate-left text-[#00E5FF] mt-0.5 flex-shrink-0"></i>
+                        <span><strong class="text-white">Snadné vrácení a reklamace:</strong> Rychlé vyřízení výměny nebo reklamace jedním kliknutím přímo z profilu.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-tag text-[#00E5FF] mt-0.5 flex-shrink-0"></i>
+                        <span><strong class="text-white">Členské výhody SimpleFit Club:</strong> Přístup ke slevovým kódům a akčním nabídkám pro registrované.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 2 akční tlačítka -->
+            <div class="space-y-3 pt-1">
+                <!-- 1. políčko: Chci se Registrovat/Přihlásit -->
+                <button type="button" onclick="handleGoToLoginOrRegister()"
+                    class="w-full py-3.5 px-5 bg-[#00E5FF] hover:bg-cyan-300 text-gray-950 font-extrabold text-sm sm:text-base rounded-xl shadow-[0_0_20px_rgba(0,229,255,0.25)] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Chci se Registrovat / Přihlásit</span>
+                </button>
+
+                <!-- 2. políčko: Pokračovat bez Registrace/Přihlášení -->
+                <button type="button" onclick="handleContinueAsGuest()"
+                    class="w-full py-3.5 px-5 bg-[#0b0c10] hover:bg-gray-800/80 border border-gray-700 hover:border-gray-500 text-gray-200 hover:text-white font-semibold text-sm sm:text-base rounded-xl transition-all flex items-center justify-center gap-2">
+                    <span>Pokračovat bez Registrace / Přihlášení</span>
+                    <i class="fa-solid fa-arrow-right text-xs text-gray-400"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>
