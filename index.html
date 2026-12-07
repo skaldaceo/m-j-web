@@ -3118,24 +3118,29 @@ function closeCheckoutAuthPrompt() {
 
 // 1. tlačítko: Chci se Registrovat / Přihlásit
         function handleGoToLoginOrRegister() {
-            closeCheckoutAuthPrompt();
+    closeCheckoutAuthPrompt();
+    sessionStorage.setItem('return_to_checkout_step2', 'true');
 
-            // Uložíme si příznak, aby se po úspěšném přihlášení/registraci zákazník vrátil rovnou do pokladny
-            sessionStorage.setItem('return_to_checkout_step2', 'true');
+    // 1. Zavřeme modál košíku podle jeho ID nebo nadřazené vrstvy
+    const cartModal = document.getElementById('cart-modal') 
+        || document.getElementById('checkout-modal') 
+        || document.getElementById('step-next-btn')?.closest('[class*="z-"]');
+    if (cartModal) {
+        cartModal.classList.add('hidden');
+    }
 
-            // Zavře modální okno košíku (najdeme nejbližší nadřazený kontejner pokladny)
-            const stepNextBtn = document.getElementById('step-next-btn');
-            if (stepNextBtn) {
-                const cartOverlay = stepNextBtn.closest('.fixed') || stepNextBtn.closest('[id*="cart"]');
-                if (cartOverlay) cartOverlay.classList.add('hidden');
-            }
-            if (typeof closeCartModal === 'function') closeCartModal();
-
-            // Spustí stejnou funkci jako kliknutí na ikonu Profil v horní liště
-            if (typeof handleProfileClick === 'function') {
-                handleProfileClick();
-            }
-        }
+    // 2. Otevřeme přihlašovací okno a vynutíme mu nejvyšší z-index
+    if (typeof handleProfileClick === 'function') {
+        handleProfileClick();
+    }
+    const loginModal = document.getElementById('auth-modal') 
+        || document.getElementById('login-modal') 
+        || document.getElementById('profile-auth-modal');
+    if (loginModal) {
+        loginModal.classList.remove('hidden');
+        loginModal.style.zIndex = '200';
+    }
+}
 
         // 2. tlačítko: Pokračovat bez Registrace / Přihlášení
         function handleContinueAsGuest() {
