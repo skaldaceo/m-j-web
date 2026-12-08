@@ -2372,6 +2372,76 @@ function toggleMobileProductsSubmenu() {
     sub.classList.toggle('hidden');
     if (chevron) chevron.classList.toggle('rotate-180');
 }
+    let guestCheckoutApproved = false;
+
+async function isCustomerAuthenticated() {
+    try {
+        if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data?.session?.user?.email) return true;
+        }
+    } catch (e) {}
+
+    const storedEmail = localStorage.getItem('simplefit_user_email') || sessionStorage.getItem('simplefit_user_email');
+    return Boolean(storedEmail && storedEmail.includes('@'));
+}
+
+function closeCheckoutAuthPrompt() {
+    document.getElementById('checkout-auth-prompt-modal')?.classList.add('hidden');
+}
+
+// 1. tlačítko: Chci se Registrovat / Přihlásit
+function handleGoToLoginOrRegister() {
+    closeCheckoutAuthPrompt();
+    sessionStorage.setItem('return_to_checkout_step2', 'true');
+
+    // 1. Zavřeme kontejner pokladny/košíku přes jeho zavírací křížek (×)
+    const stepNextBtn = document.getElementById('step-next-btn');
+    if (stepNextBtn) {
+        let modalRoot = stepNextBtn.parentElement;
+        while (modalRoot && modalRoot !== document.body) {
+            if (getComputedStyle(modalRoot).position === 'fixed') {
+                const closeBtn = modalRoot.querySelector('button');
+                if (closeBtn) closeBtn.click();
+                modalRoot.classList.add('hidden');
+                break;
+            }
+            modalRoot = modalRoot.parentElement;
+        }
+    }
+
+    // 2. Otevřeme přihlašovací okno přesně jako kliknutí na ikonu Profil a dáme mu nejvyšší z-index
+    if (typeof handleProfileClick === 'function') {
+        handleProfileClick();
+    }
+
+    document.querySelectorAll('h2, h3').forEach(heading => {
+        if (heading.textContent.trim() === 'Přihlášení') {
+            let authRoot = heading.parentElement;
+            while (authRoot && authRoot !== document.body) {
+                if (getComputedStyle(authRoot).position === 'fixed') {
+                    authRoot.classList.remove('hidden');
+                    authRoot.style.zIndex = '200';
+                    break;
+                }
+                authRoot = authRoot.parentElement;
+            }
+        }
+    });
+}
+
+// 2. tlačítko: Pokračovat bez Registrace / Přihlášení
+function handleContinueAsGuest() {
+    guestCheckoutApproved = true;
+    closeCheckoutAuthPrompt();
+    goToCheckoutStep2();
+}
+
+// Přepnutí pokladny na krok 2 (Doprava a platba)
+function goToCheckoutStep2() {
+    guestCheckoutApproved = true;
+    nextCheckoutStep();
+}
 </script>
     <!-- Modální okno: Výzva k přihlášení / registraci před krokem Doprava a platba -->
 <div id="checkout-auth-prompt-modal" class="fixed inset-0 z-[150] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
