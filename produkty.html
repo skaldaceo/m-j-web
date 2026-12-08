@@ -1399,11 +1399,16 @@
             }
         }
 
-        function nextCheckoutStep() {
-            if (currentStep === 1) {
-                currentStep = 2;
-                updateStepUI();
-            } else if (currentStep === 2) {
+       async function nextCheckoutStep() {
+    if (currentStep === 1) {
+        const isLogged = await isCustomerAuthenticated();
+        if (!isLogged && !guestCheckoutApproved) {
+            document.getElementById('checkout-auth-prompt-modal')?.classList.remove('hidden');
+            return;
+        }
+        currentStep = 2;
+        updateStepUI();
+    } else if (currentStep === 2) {
                 currentStep = 3;
                 updateStepUI();
                 predvyplnitFakturacniUdaje();
