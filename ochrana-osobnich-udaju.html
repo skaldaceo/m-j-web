@@ -224,16 +224,54 @@
 
         </div>
     </main>
+<footer class="bg-[#0b0c10] border-t border-gray-800 pt-16 pb-8 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                
+                <!-- O značce -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <img src="./logo.jpeg" alt="SimpleFit Logo" class="h-8 w-auto object-contain rounded" onerror="this.style.display='none'">
+                        <div class="text-2xl font-black tracking-tight">
+                            <span class="text-white">Simple</span><span class="text-[#00E5FF]">Fit</span> <span class="text-gray-400 font-light text-xl">Gear</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4 max-w-sm">Tvůj spolehlivý partner pro každý trénink. Nabízíme prvotřídní vybavení, na které se můžeš spolehnout při každém pohybu.</p>
+                    <div class="flex space-x-4">
+                        <a href="https://www.instagram.com/simplefit_gear.cz/" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-cyan-400 transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+                        <a href="https://www.facebook.com/profile.php?id=61597361339074" class="text-gray-400 hover:text-cyan-400 transition-colors"><i class="fa-brands fa-facebook text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors"><i class="fa-brands fa-tiktok text-xl"></i></a>
+                    </div>
+                </div>
 
-    <!-- Patička (vlož svůj jednotný footer ze stránek webu) -->
-    <footer class="border-t border-gray-800 bg-[#08090c] py-8 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
-            <p>© 2026 SimpleFit Gear. Všechna práva vyhrazena.</p>
-            <div class="flex flex-wrap items-center gap-4">
-                <a href="doprava-a-platba.html" class="hover:text-cyan-400 transition-colors">Doprava a platba</a>
-                <a href="reklamace.html" class="hover:text-cyan-400 transition-colors">Reklamace a vrácení</a>
-                <a href="obchodni-podminky.html" class="hover:text-cyan-400 transition-colors">Obchodní podmínky</a>
-                <a href="ochrana-osobnich-udaju.html" class="text-cyan-400 font-semibold">Ochrana osobních údajů</a>
+                <!-- Rychlé odkazy -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">Informace</h4>
+                    <ul class="space-y-2">
+                        <li><a href="doprava-a-platba.html" class="text-gray-400 hover:text-cyan-400 transition-colors">Doprava a platba</a></li>
+                        <li><a href="obchodni-podminky.html" class="text-gray-400 hover:text-cyan-400 transition-colors">Obchodní podmínky</a></li>
+                        <li><a href="ochrana-osobnich-udaju.html" class="text-gray-400 hover:text-cyan-400 transition-colors">Ochrana osobních údajů</a></li>
+                    </ul>
+                </div>
+
+                <!-- SimpleFit Club / Newsletter -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">Přidej se do našeho věrnostního programu SimpleFit Club!</h4>
+                    <p class="text-gray-400 text-sm mb-4">Získej 5% slevu na svůj první nákup a buď první, kdo se dozví o novinkách a exkluzivních slevách.</p>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                        <input type="email" id="club-email" placeholder="simplák.fitík@gear.cz" class="w-full bg-[#1a1d24] border border-gray-700 rounded-lg py-2 pl-10 pr-4 text-white focus:outline-none focus:border-cyan-400 transition-colors">
+                    </div>
+                    <p id="club-error" class="text-red-500 text-xs mt-1 hidden font-semibold">neplatná e-mailová adresa<br><span class="font-normal text-gray-400">Vzor: (Simplák.fitík@gear.cz)</span></p>
+                    <button onclick="joinClub()" class="w-full mt-3 bg-[#2a2e39] hover:bg-[#00E5FF] hover:text-gray-900 text-white font-semibold py-2 rounded-lg transition-colors">Získat slevu 5%</button>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 SimpleFit Gear. Všechna práva vyhrazena.</p>
+                <div class="mt-4 md:mt-0 flex space-x-4">
+                    <a href="mailto:simplefit-gear@outlook.cz" class="hover:text-cyan-400">simplefit-gear@outlook.cz</a>
+                </div>
             </div>
         </div>
     </footer>
