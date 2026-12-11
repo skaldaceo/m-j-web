@@ -3228,5 +3228,54 @@ function closeCheckoutAuthPrompt() {
         </div>
     </div>
 </div>
+    <!-- Cookie lišta SimpleFit Gear -->
+<div id="cookie-banner" class="fixed bottom-4 left-4 right-4 z-[120] hidden max-w-4xl mx-auto bg-[#161920]/95 backdrop-blur-md border border-gray-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1.5 text-xs sm:text-sm text-gray-300 leading-relaxed">
+            <p class="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
+                <i class="fa-solid fa-cookie-bite text-[#00E5FF]"></i>
+                <span>Používáme soubory cookies</span>
+            </p>
+            <p>
+                Nezbytné cookies zajišťují fungování košíku a přihlášení. S vaším souhlasem můžeme využívat také analytické cookies pro zlepšování obchodu. Podrobnosti najdete v <a href="ochrana-osobnich-udaju.html#gdpr-6" class="text-cyan-400 hover:underline">Zásadách ochrany osobních údajů</a>.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto flex-shrink-0">
+            <button type="button" onclick="setCookieConsent('necessary')"
+                class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#0b0c10] hover:bg-gray-800 border border-gray-700 text-gray-200 hover:text-white font-semibold text-xs sm:text-sm transition-all whitespace-nowrap">
+                Pouze nezbytné
+            </button>
+            <button type="button" onclick="setCookieConsent('all')"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#00E5FF] hover:bg-cyan-300 text-gray-950 font-extrabold text-xs sm:text-sm shadow-[0_0_15px_rgba(0,229,255,0.2)] transition-all whitespace-nowrap">
+                Přijmout vše
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function initCookieBanner() {
+        const consent = localStorage.getItem('simplefit_cookie_consent');
+        if (!consent) {
+            document.getElementById('cookie-banner')?.classList.remove('hidden');
+        } else if (consent === 'all') {
+            enableAnalyticsScripts();
+        }
+    })();
+
+    function setCookieConsent(level) {
+        localStorage.setItem('simplefit_cookie_consent', level);
+        document.getElementById('cookie-banner')?.classList.add('hidden');
+        if (level === 'all') {
+            enableAnalyticsScripts();
+        }
+    }
+
+    function enableAnalyticsScripts() {
+        // Sem v budoucnu vložíš inicializaci Google Analytics / Meta Pixelu
+        // Spustí se pouze tehdy, když uživatel klikne na "Přijmout vše"
+    }
+</script>
 </body>
 </html>
