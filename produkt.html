@@ -988,6 +988,7 @@
             const cartCountEl = document.getElementById('cart-count');
             const cartDropdown = document.getElementById('cart-dropdown');
             const cartWrapper = document.getElementById('cart-wrapper');
+            const cartCard = cartDropdown?.firstElementChild;
 
             if (cartBtn) {
                 cartBtn.classList.remove('animate-cart-bounce');
@@ -1000,11 +1001,22 @@
             }
 
             if (cartDropdown) {
-                cartDropdown.classList.remove('hidden');
+                // Plynulé vysunutí dolů + tyrkysový záblesk rámečku
+                cartDropdown.classList.remove('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                cartDropdown.classList.add('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+
+                if (cartCard) {
+                    cartCard.classList.add('border-[#00E5FF]', 'shadow-[0_10px_40px_rgba(0,229,255,0.22)]');
+                    setTimeout(() => {
+                        cartCard.classList.remove('border-[#00E5FF]', 'shadow-[0_10px_40px_rgba(0,229,255,0.22)]');
+                    }, 900);
+                }
+
                 clearTimeout(cartAutoCloseTimer);
                 cartAutoCloseTimer = setTimeout(() => {
                     if (cartWrapper && cartWrapper.matches(':hover')) return;
-                    cartDropdown.classList.add('hidden');
+                    cartDropdown.classList.remove('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+                    cartDropdown.classList.add('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
                 }, 2500);
             }
         }
