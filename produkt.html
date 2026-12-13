@@ -194,11 +194,25 @@
             <!-- PRAVÝ SLOUPEC: Informace, cena, dostupnost a nákup (6 sloupců) -->
             <div class="lg:col-span-6 space-y-6">
 
-                <!-- Záruční a stavové štítky (jako na Mironetu) -->
+                <!-- Záruční a stavové štítky (klikací – otevírají vysvětlující modál) -->
                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                    <span class="px-2.5 py-1 rounded-md bg-[#161920] border border-gray-700 text-gray-200">Stav zboží: <strong class="text-white">Nové</strong></span>
-                    <span class="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">Záruka 24 měsíců</span>
-                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">Garance vrácení do 14 dnů</span>
+                    <button type="button" onclick="openBadgeInfoModal('new')"
+                        class="px-2.5 py-1 rounded-md bg-[#161920] hover:bg-gray-800 border border-gray-700 hover:border-gray-500 text-gray-200 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>Stav zboží: <strong class="text-white">Nové</strong></span>
+                        <i class="fa-solid fa-circle-info text-gray-400 text-[10px]"></i>
+                    </button>
+
+                    <button type="button" onclick="openBadgeInfoModal('warranty')"
+                        class="px-2.5 py-1 rounded-md bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 hover:border-cyan-400 text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>Záruka 24 měsíců</span>
+                        <i class="fa-solid fa-circle-info text-[10px]"></i>
+                    </button>
+
+                    <button type="button" onclick="openBadgeInfoModal('return')"
+                        class="px-2.5 py-1 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 hover:border-emerald-400 text-emerald-400 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span>Garance vrácení do 14 dnů</span>
+                        <i class="fa-solid fa-circle-info text-[10px]"></i>
+                    </button>
                 </div>
 
                 <!-- Název produktu -->
@@ -385,6 +399,46 @@
         </div>
     </footer>
 
+    <!-- MODÁLNÍ OKNO: Informace ke štítkům (Nové / Záruka / Vrácení 14 dnů) -->
+    <div id="badge-info-modal" onclick="if(event.target === this) closeBadgeInfoModal()" class="fixed inset-0 z-[150] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#161920] border border-gray-800 rounded-2xl shadow-2xl overflow-hidden">
+            
+            <!-- Horní lišta -->
+            <div class="px-6 py-4 bg-[#13151a] border-b border-gray-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div id="badge-modal-icon-wrap" class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-[#00E5FF]">
+                        <i id="badge-modal-icon" class="fa-solid fa-shield-halved text-sm"></i>
+                    </div>
+                    <span id="badge-modal-tag" class="text-xs font-bold uppercase tracking-wider text-cyan-400">Informace o zboží</span>
+                </div>
+                <button type="button" onclick="closeBadgeInfoModal()" aria-label="Zavřít" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-gray-800 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Obsah -->
+            <div class="p-6 space-y-4">
+                <h3 id="badge-modal-title" class="text-xl font-extrabold text-white">Nadpis</h3>
+                <p id="badge-modal-text" class="text-sm text-gray-300 leading-relaxed"></p>
+
+                <div id="badge-modal-link-wrap" class="pt-2">
+                    <a id="badge-modal-link" href="obchodni-podminky.html"
+                        class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#00E5FF] hover:text-cyan-300 transition-colors">
+                        <span id="badge-modal-link-text">Zobrazit v obchodních podmínkách</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+
+                <div class="pt-3 border-t border-gray-800">
+                    <button type="button" onclick="closeBadgeInfoModal()"
+                        class="w-full py-2.5 bg-[#0b0c10] hover:bg-gray-800 border border-gray-700 text-white font-semibold text-sm rounded-xl transition-colors">
+                        Rozumím
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Supabase & Skript detailu produktu -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
     <script>
@@ -405,7 +459,6 @@
                 categoryLabel: 'Fitness výbava',
                 badge: '-20%',
                 icon: 'fa-dumbbell',
-                // Sem v budoucnu nahraješ fotky (např. 4 úhly pohledu)
                 images: [
                     './images/cinky-24kg-1.jpeg',
                     './images/cinky-24kg-2.jpeg',
@@ -790,6 +843,73 @@
                 }
             });
         }
+
+        // Vysvětlující modál pro štítky (Stav zboží: Nové / Záruka 24 měsíců / Garance vrácení do 14 dnů)
+        const badgeInfoContent = {
+            new: {
+                tag: 'Stav zboží',
+                icon: 'fa-box-open',
+                iconColor: 'text-white bg-gray-800 border-gray-600',
+                title: 'Zboží je 100% nové a nepoužité',
+                text: 'Veškerý sortiment na SimpleFit Gear prodáváme výhradně jako zcela nový, nepoužitý a v originálním nepoškozeném balení přímo od prověřených výrobců a oficiálních distributorů.',
+                linkUrl: null,
+                linkText: null
+            },
+            warranty: {
+                tag: 'Reklamační řád',
+                icon: 'fa-shield-halved',
+                iconColor: 'text-[#00E5FF] bg-cyan-500/10 border-cyan-500/30',
+                title: 'Zákonná záruka 24 měsíců',
+                text: 'Na veškeré zboží poskytujeme spotřebitelům zákonnou odpovědnost za vady po dobu 24 měsíců od převzetí (u doplňků stravy platí datum minimální trvanlivosti na obalu). V případě vady zajistíme rychlou výměnu, opravu nebo vrácení peněz.',
+                linkUrl: 'obchodni-podminky.html#reklamacni-rad',
+                linkText: 'Přejít na Článek 6 – Reklamační řád (práva z vad)'
+            },
+            return: {
+                tag: 'Odstoupení od smlouvy',
+                icon: 'fa-rotate-left',
+                iconColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+                title: 'Vrácení zboží do 14 dnů bez udání důvodu',
+                text: 'Jako spotřebitel máte právo odstoupit od kupní smlouvy do 14 kalendářních dnů ode dne převzetí zboží bez udání důvodu. U doplňků stravy v uzavřeném obalu lze zboží vrátit pouze v neporušeném hygienickém obalu.',
+                linkUrl: 'obchodni-podminky.html#odstoupeni',
+                linkText: 'Přejít na Článek 5 – Odstoupení od smlouvy (14 dnů)'
+            }
+        };
+
+        function openBadgeInfoModal(type) {
+            const info = badgeInfoContent[type];
+            if (!info) return;
+
+            document.getElementById('badge-modal-tag').textContent = info.tag;
+            document.getElementById('badge-modal-title').textContent = info.title;
+            document.getElementById('badge-modal-text').textContent = info.text;
+
+            const iconWrap = document.getElementById('badge-modal-icon-wrap');
+            const iconEl = document.getElementById('badge-modal-icon');
+            if (iconWrap) iconWrap.className = `w-8 h-8 rounded-lg border flex items-center justify-center ${info.iconColor}`;
+            if (iconEl) iconEl.className = `fa-solid ${info.icon} text-sm`;
+
+            const linkWrap = document.getElementById('badge-modal-link-wrap');
+            const linkEl = document.getElementById('badge-modal-link');
+            const linkTextEl = document.getElementById('badge-modal-link-text');
+
+            if (info.linkUrl && linkWrap && linkEl) {
+                linkEl.href = info.linkUrl;
+                if (linkTextEl) linkTextEl.textContent = info.linkText;
+                linkWrap.classList.remove('hidden');
+            } else {
+                linkWrap?.classList.add('hidden');
+            }
+
+            document.getElementById('badge-info-modal')?.classList.remove('hidden');
+        }
+
+        function closeBadgeInfoModal() {
+            document.getElementById('badge-info-modal')?.classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeBadgeInfoModal();
+        });
 
         // Košík sdílený přes localStorage s index.html a produkty.html
         let cart = [];
