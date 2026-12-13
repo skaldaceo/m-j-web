@@ -2582,10 +2582,13 @@ function changeModalQty(delta) {
 
 function addProductFromModal() {
     if (!activeModalProductId) return;
-    // Zavolá tvou existující funkci pro přidání do košíku tolikrát, kolik je zvoleno kusů
+    const product = products.find(p => p.id === activeModalProductId);
+    if (!product) return;
+
+    const btn = document.getElementById('modal-add-to-cart-btn');
     if (typeof addToCart === 'function') {
         for (let i = 0; i < modalProductQty; i++) {
-            addToCart(activeModalProductId);
+            addToCart(product.id, product.name, product.price, './logo.jpeg', { currentTarget: btn });
         }
     }
     closeProductModal();
