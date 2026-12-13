@@ -817,8 +817,12 @@
         }
 
         function handleTopRowClick(id, name, price, image, event) {
-            const btn = event.currentTarget.querySelector('.top-row-cart-btn') || event.currentTarget;
-            addToCart(id, name, price, image, { currentTarget: btn });
+            if (event && event.target.closest('.top-row-cart-btn')) {
+                const btn = event.currentTarget.querySelector('.top-row-cart-btn') || event.currentTarget;
+                addToCart(id, name, price, image, { currentTarget: btn });
+                return;
+            }
+            openProductModal(id);
         }
 
         function renderProductsGrid() {
