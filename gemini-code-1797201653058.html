@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail produktu | SimpleFit Gear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://widget.packeta.com/v6/www/js/library.js"></script>
+    <style>
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f1115; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00E5FF; }
+
+        .dropdown-content {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            pointer-events: none;
+        }
+        .dropdown:hover .dropdown-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="bg-[#0f1115] text-gray-300 font-sans selection:bg-cyan-500 selection:text-white">
+
+    <!-- NAVIGACE (100% shodná s hlavní stránkou a produkty.html) -->
+    <nav class="fixed w-full z-50 bg-[#0f1115]/90 backdrop-blur-md border-b border-gray-800 transition-all duration-300">
+        <div class="w-full px-4 sm:px-6 md:px-12 mx-auto">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo + Název SimpleFit Gear -->
+                <a href="index.html" class="flex-shrink-0 flex items-center space-x-2 sm:space-x-4 md:space-x-6 group">
+                    <img src="./logo.jpeg" alt="SimpleFit Logo" class="h-9 sm:h-10 w-auto object-contain rounded-md" onerror="this.style.display='none'">
+                    <div class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight">
+                        <span class="text-white group-hover:text-cyan-400 transition-colors">Simple</span><span class="text-[#00E5FF]">Fit</span> <span class="text-gray-400 font-light text-lg sm:text-xl md:text-2xl ml-0.5 sm:ml-1">Gear</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-400 font-medium transition-colors">Úvod</a>
+                    <a href="index.html#o-nas" class="text-gray-300 hover:text-cyan-400 font-medium transition-colors">O nás</a>
+                    
+                    <div class="relative dropdown py-6">
+                        <a href="produkty.html" class="text-cyan-400 font-medium transition-colors flex items-center">
+                            Produkty <i class="fa-solid fa-chevron-down text-[10px] ml-1.5 mt-0.5"></i>
+                        </a>
+                        <div class="dropdown-content absolute left-0 mt-2 w-48 bg-[#1a1d24] border border-gray-800 rounded-lg shadow-xl overflow-hidden z-50">
+                            <a href="produkty.html?kategorie=fitness" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Fitness výbava</a>
+                            <a href="produkty.html?kategorie=sluchatka" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Sluchátka</a>
+                            <a href="produkty.html?kategorie=doplnky" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Doplňky stravy</a>
+                            <a href="produkty.html?kategorie=prislusenstvi" class="block px-4 py-3 text-sm text-gray-300 hover:bg-[#00E5FF] hover:text-gray-900 transition-colors">Příslušenství</a>
+                        </div>
+                    </div>
+                    
+                    <a href="index.html#kontakt-stranka" class="text-gray-300 hover:text-cyan-400 font-medium transition-colors">Kontakt</a>
+                </div>
+
+                <!-- Ikony a akce -->
+                <div class="flex items-center space-x-4 sm:space-x-6">
+                    <div class="relative">
+                        <button onclick="handleProfileClick()" class="text-gray-300 hover:text-cyan-400 font-medium transition-colors flex flex-col items-center focus:outline-none">
+                            <i class="fa-regular fa-user text-xl"></i>
+                            <span id="nav-profile-text" class="text-[10px] mt-1 hidden md:block">Profil</span>
+                        </button>
+
+                        <div id="profileDropdown" class="absolute right-0 mt-3 w-60 bg-[#181d24] border border-gray-800 rounded-xl shadow-2xl py-3 px-4 hidden z-50">
+                            <div class="border-b border-gray-800 pb-3 mb-2 text-left">
+                                <div id="profile-dropdown-name" class="font-bold text-white text-base truncate">Načítám...</div>
+                                <div id="profile-dropdown-email" class="text-xs text-gray-400 truncate">načítám...</div>
+                            </div>
+                            <div class="flex flex-col space-y-1 text-sm text-left">
+                                <a href="objednavky.html" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Objednávky</a>
+                                <a href="index.html#faktury" onclick="toggleProfileDropdown()" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Faktury</a>
+                                <a href="reklamace.html" onclick="toggleProfileDropdown()" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Reklamace / Servis</a>
+                                <a href="registracni-udaje.html" onclick="toggleProfileDropdown()" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Registrační údaje</a>
+                                <button onclick="handleLogout()" class="w-full text-left px-3 py-2 rounded-lg text-cyan-400 hover:bg-red-500/10 hover:text-red-400 transition-colors border-t border-gray-800 mt-1 pt-2 flex items-center justify-between focus:outline-none">
+                                    <span>Odhlásit se</span>
+                                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Košík -->
+                    <div class="relative group" id="cart-wrapper">
+                        <button type="button" id="cart-btn" onclick="goToCartPage()" class="text-gray-300 hover:text-cyan-400 transition-colors relative flex flex-col items-center focus:outline-none py-1">
+                            <div class="relative">
+                                <i class="fa-solid fa-cart-shopping text-xl"></i>
+                                <span id="cart-count" class="absolute -bottom-1 -right-2 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden transition-transform duration-300 transform">0</span>
+                            </div>
+                            <span class="text-[10px] mt-1 hidden md:block">Košík</span>
+                        </button>
+
+                        <div id="cart-dropdown" class="absolute right-0 top-full pt-2 w-80 md:w-96 hidden md:group-hover:block z-[80] transition-all">
+                            <div class="bg-[#1a1d24] border border-gray-700 shadow-2xl rounded-2xl overflow-hidden">
+                                <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-[#181d24]">
+                                    <span class="font-bold text-white text-sm flex items-center gap-2">
+                                        <i class="fa-solid fa-cart-shopping text-cyan-400"></i> Nákupní košík
+                                    </span>
+                                    <span id="cart-dropdown-count-title" class="text-xs text-gray-400">0 položek</span>
+                                </div>
+                                <div id="cart-items-container" class="p-3 max-h-64 overflow-y-auto space-y-3"></div>
+                                <div class="p-4 border-t border-gray-800 bg-[#181d24] space-y-3">
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-400">Celková cena:</span>
+                                        <span id="cart-total-price" class="text-lg font-bold text-cyan-400">0 Kč</span>
+                                    </div>
+                                    <button type="button" onmousedown="goToCartPage()" onclick="goToCartPage()" class="w-full bg-cyan-400 hover:bg-cyan-300 text-gray-900 font-bold py-2.5 rounded-xl text-sm transition-colors shadow-lg shadow-cyan-500/10">
+                                        Pokračovat k objednávce
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobilní menu tlačítko -->
+                    <button type="button" onclick="toggleMobileMenu()" aria-label="Otevřít menu" class="md:hidden text-gray-300 hover:text-[#00E5FF] p-1 transition-colors focus:outline-none">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobilní rozbalovací menu -->
+        <div id="mobile-nav-menu" class="hidden md:hidden bg-[#14171d] border-t border-gray-800 px-6 py-4 space-y-2 shadow-2xl">
+            <a href="index.html" class="block py-2 text-base font-medium text-gray-200 hover:text-[#00E5FF]">Úvod</a>
+            <a href="index.html#o-nas" class="block py-2 text-base font-medium text-gray-200 hover:text-[#00E5FF]">O nás</a>
+            <a href="produkty.html" class="block py-2 text-base font-medium text-[#00E5FF]">Produkty</a>
+            <a href="index.html#kontakt-stranka" class="block py-2 text-base font-medium text-gray-200 hover:text-[#00E5FF]">Kontakt</a>
+        </div>
+    </nav>
+
+    <!-- HLAVNÍ OBSAH DETAILU PRODUKTU (MIRONET STYLE) -->
+    <main class="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- 1. Drobečková navigace -->
+        <nav aria-label="Drobečková navigace" class="mb-6 flex flex-wrap items-center justify-between gap-3 text-xs border-b border-gray-800/80 pb-4">
+            <div class="flex flex-wrap items-center gap-2 text-gray-400">
+                <a href="index.html" class="hover:text-cyan-400 transition-colors"><i class="fa-solid fa-house"></i></a>
+                <i class="fa-solid fa-chevron-right text-[10px] text-gray-600"></i>
+                <a href="produkty.html" class="hover:text-cyan-400 transition-colors">Produkty</a>
+                <i class="fa-solid fa-chevron-right text-[10px] text-gray-600"></i>
+                <a id="bc-category-link" href="produkty.html" class="hover:text-cyan-400 transition-colors">Kategorie</a>
+                <i class="fa-solid fa-chevron-right text-[10px] text-gray-600"></i>
+                <span id="bc-product-name" class="text-cyan-400 font-semibold">Produkt</span>
+            </div>
+            <a id="back-to-cat-link" href="produkty.html" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-arrow-left text-[11px]"></i> Zpět do katalogu
+            </a>
+        </nav>
+
+        <!-- 2. Hlavní dvousloupcová karta produktu -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+            <!-- LEVÝ SLOUPEC: Fotogalerie produktu (6 sloupců) -->
+            <div class="lg:col-span-6 space-y-4">
+                <!-- Hlavní náhled obrázku -->
+                <div class="relative bg-[#161920] border border-gray-800 rounded-2xl aspect-square sm:aspect-[4/3] flex items-center justify-center overflow-hidden p-6 shadow-xl group">
+                    <!-- Štítek slevy / novinky -->
+                    <span id="pdp-badge" class="hidden absolute top-4 left-4 z-10 bg-red-600 text-white text-xs font-extrabold px-3 py-1 rounded-lg shadow-lg">
+                        -20%
+                    </span>
+                    <span class="absolute top-4 right-4 z-10 bg-[#0b0c10]/90 border border-gray-800 text-gray-400 text-[11px] font-semibold px-2.5 py-1 rounded-lg">
+                        Kód: <span id="pdp-sku" class="text-white font-mono">SFG-001</span>
+                    </span>
+
+                    <!-- Skutečný JPEG obrázek produktu (zobrazí se, jakmile nahraješ soubor) -->
+                    <img id="pdp-main-image" src="" alt="Fotografie produktu" class="hidden w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-105">
+
+                    <!-- Záložní vizuál (ikona + instrukce pro nahrání JPEG), dokud obrázek neexistuje -->
+                    <div id="pdp-image-fallback" class="flex flex-col items-center justify-center text-center p-6">
+                        <div class="w-28 h-28 rounded-3xl bg-[#0b0c10] border border-gray-800 flex items-center justify-center mb-4 shadow-inner">
+                            <i id="pdp-fallback-icon" class="fa-solid fa-dumbbell text-5xl text-[#00E5FF]"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-gray-400">Fotografie produktu se připravuje</span>
+                        <span id="pdp-expected-filename" class="text-[11px] text-gray-600 font-mono mt-1">./images/cinky-1.jpeg</span>
+                    </div>
+                </div>
+
+                <!-- Řada náhledových miniatur pod hlavní fotkou -->
+                <div id="pdp-thumbnails" class="grid grid-cols-4 gap-3">
+                    <!-- Dynamicky vygeneruje JS podle pole images[] -->
+                </div>
+            </div>
+
+            <!-- PRAVÝ SLOUPEC: Informace, cena, dostupnost a nákup (6 sloupců) -->
+            <div class="lg:col-span-6 space-y-6">
+
+                <!-- Záruční a stavové štítky (jako na Mironetu) -->
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                    <span class="px-2.5 py-1 rounded-md bg-[#161920] border border-gray-700 text-gray-200">Stav zboží: <strong class="text-white">Nové</strong></span>
+                    <span class="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">Záruka 24 měsíců</span>
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">Garance vrácení do 14 dnů</span>
+                </div>
+
+                <!-- Název produktu -->
+                <div>
+                    <h1 id="pdp-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                        Název produktu
+                    </h1>
+                    <!-- Krátký technický souhrn pod nadpisem -->
+                    <p id="pdp-short-summary" class="text-sm text-gray-300 leading-relaxed mt-3">
+                        Krátký popis produktu...
+                    </p>
+                    <a href="#sekce-popis" class="inline-block text-xs text-cyan-400 hover:underline font-semibold mt-1.5">
+                        Zobrazit celý popis a parametry ↓
+                    </a>
+                </div>
+
+                <!-- Cenový box (včetně Omnibus informace o nejnižší ceně za 30 dní) -->
+                <div class="bg-[#161920] border border-gray-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
+                    <div class="flex flex-wrap items-baseline justify-between gap-4">
+                        <div>
+                            <!-- Řádek s původní přeškrtnutou cenou -->
+                            <div id="pdp-discount-row" class="hidden flex items-center gap-2 mb-1">
+                                <span id="pdp-discount-tag" class="bg-red-600 text-white text-xs font-extrabold px-2 py-0.5 rounded">-20%</span>
+                                <span id="pdp-original-price" class="text-sm text-gray-400 line-through font-semibold">6 290 Kč</span>
+                            </div>
+
+                            <!-- Hlavní prodejní cena -->
+                            <div id="pdp-price" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                                4 990 Kč
+                            </div>
+                            <div class="text-xs text-gray-400 mt-1">
+                                Konečná cena včetně všech zákonných poplatků
+                            </div>
+                            <!-- Zákonná doložka Omnibus -->
+                            <div id="pdp-omnibus-note" class="hidden text-[11px] text-gray-500 mt-1">
+                                * Původní cena je nejnižší cena za posledních 30 dní před začátkem akce.
+                            </div>
+                        </div>
+
+                        <!-- Výběr množství + Tlačítko Do košíku -->
+                        <div class="flex items-center gap-3 w-full sm:w-auto">
+                            <div class="flex items-center bg-[#0b0c10] border border-gray-700 rounded-xl p-1">
+                                <button type="button" onclick="changePdpQty(-1)" class="w-10 h-10 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white font-bold transition-colors">−</button>
+                                <span id="pdp-qty" class="w-10 text-center font-bold text-white text-base">1</span>
+                                <button type="button" onclick="changePdpQty(1)" class="w-10 h-10 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white font-bold transition-colors">+</button>
+                            </div>
+
+                            <button type="button" id="pdp-add-btn" onclick="addPdpToCart()"
+                                class="flex-1 sm:flex-initial px-7 py-3.5 bg-[#00E5FF] hover:bg-cyan-300 text-gray-950 font-extrabold text-base rounded-xl shadow-[0_0_25px_rgba(0,229,255,0.25)] transition-all flex items-center justify-center gap-2.5 whitespace-nowrap">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                <span>Přidat do košíku</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Skladová dostupnost a doručení (Mironet style) -->
+                    <div class="pt-4 border-t border-gray-800 space-y-2.5 text-xs sm:text-sm">
+                        <div class="flex items-start gap-2.5 text-emerald-400 font-semibold">
+                            <i class="fa-solid fa-circle-check mt-0.5 flex-shrink-0"></i>
+                            <span>Skladem ihned k odeslání (více než 5 kusů)</span>
+                        </div>
+                        <div class="flex items-start gap-2.5 text-gray-300">
+                            <i class="fa-solid fa-store text-cyan-400 mt-0.5 flex-shrink-0"></i>
+                            <span><strong class="text-white">Osobní odběr ZDARMA:</strong> Výdejní místo Praha 11 – Háje (Sulanského 695/4)</span>
+                        </div>
+                        <div class="flex items-start gap-2.5 text-gray-300">
+                            <i class="fa-solid fa-truck-fast text-cyan-400 mt-0.5 flex-shrink-0"></i>
+                            <span><strong class="text-white">Zásilkovna / Kurýr:</strong> Doručení obvykle do 1–2 pracovních dnů (od 89 Kč)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rychlý přehled klíčových parametrů -->
+                <div class="bg-[#12151b] border border-gray-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Hlavní přednosti produktu</h3>
+                    <ul id="pdp-highlights" class="space-y-2 text-xs sm:text-sm text-gray-200">
+                        <!-- Dynamicky doplní JS -->
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 3. SPODNÍ ZÁLOŽKY: Popis, Parametry / Složení, Doprava a záruka -->
+        <section id="sekce-popis" class="mt-14 pt-8 border-t border-gray-800">
+            <!-- Přepínače záložek -->
+            <div class="flex flex-wrap gap-2 border-b border-gray-800 pb-4 mb-6">
+                <button type="button" id="tab-btn-popis" onclick="switchPdpTab('popis')"
+                    class="px-5 py-2.5 rounded-xl bg-[#00E5FF] text-gray-950 font-extrabold text-xs sm:text-sm transition-all">
+                    Podrobný popis
+                </button>
+                <button type="button" id="tab-btn-parametry" onclick="switchPdpTab('parametry')"
+                    class="px-5 py-2.5 rounded-xl bg-[#161920] hover:bg-gray-800 text-gray-300 font-semibold text-xs sm:text-sm border border-gray-800 transition-all">
+                    Parametry a složení
+                </button>
+                <button type="button" id="tab-btn-doprava" onclick="switchPdpTab('doprava')"
+                    class="px-5 py-2.5 rounded-xl bg-[#161920] hover:bg-gray-800 text-gray-300 font-semibold text-xs sm:text-sm border border-gray-800 transition-all">
+                    Doprava, platba a záruka
+                </button>
+            </div>
+
+            <!-- Obsah záložky 1: Popis -->
+            <div id="tab-content-popis" class="bg-[#161920] border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-4 text-sm sm:text-base text-gray-300 leading-relaxed">
+                <h2 id="pdp-full-desc-title" class="text-xl font-bold text-white">Popis produktu</h2>
+                <p id="pdp-full-desc-text"></p>
+                <div id="pdp-extra-legal-box" class="mt-4 bg-[#0b0c10] border border-gray-800 rounded-xl p-4 sm:p-5 space-y-1.5 text-xs sm:text-sm">
+                    <div id="pdp-extra-legal-title" class="font-bold text-cyan-400 uppercase text-xs tracking-wider">Další informace</div>
+                    <p id="pdp-extra-legal-text" class="text-gray-300"></p>
+                </div>
+            </div>
+
+            <!-- Obsah záložky 2: Tabulka parametrů -->
+            <div id="tab-content-parametry" class="hidden bg-[#161920] border border-gray-800 rounded-2xl p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-white mb-4">Technické specifikace a parametry</h2>
+                <div class="overflow-hidden rounded-xl border border-gray-800">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <tbody id="pdp-specs-table" class="divide-y divide-gray-800">
+                            <!-- Dynamicky doplní JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Obsah záložky 3: Doprava a záruka -->
+            <div id="tab-content-doprava" class="hidden bg-[#161920] border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-4 text-xs sm:text-sm text-gray-300">
+                <h2 class="text-xl font-bold text-white">Možnosti doručení a záruční podmínky</h2>
+                <ul class="space-y-2.5">
+                    <li><strong class="text-white">Osobní odběr (Praha 11 – Háje):</strong> Zdarma, připraveno k vyzvednutí obvykle tentýž nebo následující pracovní den.</li>
+                    <li><strong class="text-white">Zásilkovna – Výdejní místa a Z-BOXy:</strong> 89 Kč, doručení do 1–2 pracovních dnů od expedice.</li>
+                    <li><strong class="text-white">Zásilkovna – Doručení na adresu:</strong> 119 Kč, doručení kurýrem přímo ke dveřím.</li>
+                    <li><strong class="text-white">Záruka a vrácení:</strong> Zákonná záruka 24 měsíců pro spotřebitele a možnost odstoupení od smlouvy do 14 dnů bez udání důvodu (<a href="obchodni-podminky.html" class="text-cyan-400 hover:underline">Obchodní podmínky</a>).</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER (100% shodný s produkty.html) -->
+    <footer class="bg-[#0b0c10] border-t border-gray-800 pt-16 pb-8 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <img src="./logo.jpeg" alt="SimpleFit Logo" class="h-8 w-auto object-contain rounded" onerror="this.style.display='none'">
+                        <div class="text-2xl font-black tracking-tight">
+                            <span class="text-white">Simple</span><span class="text-[#00E5FF]">Fit</span> <span class="text-gray-400 font-light text-xl">Gear</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4 max-w-sm">Tvůj spolehlivý partner pro každý trénink. Nabízíme prvotřídní vybavení, na které se můžeš spolehnout při každém pohybu.</p>
+                    <div class="flex space-x-4">
+                        <a href="https://www.instagram.com/simplefit_gear.cz/" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-cyan-400 transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+                        <a href="https://www.facebook.com/profile.php?id=61597361339074" class="text-gray-400 hover:text-cyan-400 transition-colors"><i class="fa-brands fa-facebook text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors"><i class="fa-brands fa-tiktok text-xl"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4">Informace</h4>
+                    <ul class="space-y-2">
+                        <li><a href="doprava-a-platba.html" class="text-gray-400 hover:text-cyan-400 transition-colors">Doprava a platba</a></li>
+                        <li><a href="obchodni-podminky.html" class="text-gray-400 hover:text-cyan-400 transition-colors">Obchodní podmínky</a></li>
+                        <li><a href="ochrana-osobnich-udaju.html" class="text-gray-400 hover:text-cyan-400 transition-colors">Ochrana osobních údajů</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4">Přidej se do našeho věrnostního programu SimpleFit Club!</h4>
+                    <p class="text-gray-400 text-sm mb-4">Získej 5% slevu na svůj první nákup a buď první, kdo se dozví o novinkách a exkluzivních slevách.</p>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                        <input type="email" id="club-email" placeholder="simplák.fitík@gear.cz" class="w-full bg-[#1a1d24] border border-gray-700 rounded-lg py-2 pl-10 pr-4 text-white focus:outline-none focus:border-cyan-400 transition-colors">
+                    </div>
+                    <p id="club-error" class="text-red-500 text-xs mt-1 hidden font-semibold">neplatná e-mailová adresa</p>
+                    <button onclick="alert('Děkujeme za zájem o SimpleFit Club!')" class="w-full mt-3 bg-[#2a2e39] hover:bg-[#00E5FF] hover:text-gray-900 text-white font-semibold py-2 rounded-lg transition-colors">Získat slevu 5%</button>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 SimpleFit Gear. Všechna práva vyhrazena.</p>
+                <div class="mt-4 md:mt-0 flex space-x-4">
+                    <a href="mailto:simplefit-gear@outlook.cz" class="hover:text-cyan-400">simplefit-gear@outlook.cz</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Supabase & Skript detailu produktu -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script>
+        const supabaseUrl = 'https://rtqujirvdyzkdmxzvvfa.supabase.co';
+        const supabaseKey = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        // KATALOG PRODUKTŮ VČETNĚ PŘIPRAVENÝCH CEST PRO .JPEG OBRÁZKY
+        // Jakmile nahraješ soubory do repozitáře (např. do složky images/ nebo hlavní složky), samy se načtou!
+        const productsCatalog = [
+            {
+                id: 'cinky-24kg',
+                sku: 'SFG-DUMB-24',
+                name: 'Nastavitelné činky 24kg',
+                price: 4990,
+                originalPrice: 6290,
+                category: 'fitness',
+                categoryLabel: 'Fitness výbava',
+                badge: '-20%',
+                icon: 'fa-dumbbell',
+                // Sem v budoucnu nahraješ fotky (např. 4 úhly pohledu)
+                images: [
+                    './images/cinky-24kg-1.jpeg',
+                    './images/cinky-24kg-2.jpeg',
+                    './images/cinky-24kg-3.jpeg',
+                    './images/cinky-24kg-4.jpeg'
+                ],
+                shortSummary: 'Nastavitelná jednoruční činka 2,5–24 kg / 15 úrovní zátěže / Rychlý otočný mechanismus změny váhy / Protiskluzový úchop / Odkládací základna v balení',
+                fullDescription: 'Kompaktní nastavitelná jednoruční činka, která v jednom těle nahradí celou sadu 15 klasických činek. Ideální pro domácí silový trénink celého těla bez zabírání místa v bytě. Díky otočnému voliči na obou stranách změníte zátěž během 2 sekund.',
+                highlights: [
+                    'Rozsah hmotnosti 2,5 kg až 24 kg (15 úrovní nastavení)',
+                    'Rychlý a bezpečný otočný mechanismus změny zátěže',
+                    'Protiskluzový ergonomický úchop pro jisté držení',
+                    'Odolná odkládací základna součástí balení'
+                ],
+                specsTable: [
+                    ['Rozsah hmotnosti', '2,5 – 24 kg (15 stupňů)'],
+                    ['Mechanismus', 'Otočný volič s pojistkou v základně'],
+                    ['Materiál kotoučů', 'Ocel s ochranným polymerovým povrchem'],
+                    ['Obsah balení', '1× nastavitelná činka 24 kg, 1× odkládací stojánek'],
+                    ['Záruka', '24 měsíců']
+                ],
+                extraTitle: 'Obsah balení a bezpečné používání',
+                extraText: 'Balení obsahuje 1× nastavitelnou činku 24 kg a 1× plastovou odkládací základnu. Hmotnost měňte výhradně tehdy, když je činka usazena v odkládací základně.'
+            },
+            {
+                id: 'koss-sluchatka',
+                sku: 'SFG-KOSS-01',
+                name: 'Sportovní sluchátka Koss',
+                price: 1290,
+                originalPrice: null,
+                category: 'sluchatka',
+                categoryLabel: 'Sluchátka',
+                badge: null,
+                icon: 'fa-headphones',
+                images: [
+                    './images/koss-sluchatka-1.jpeg',
+                    './images/koss-sluchatka-2.jpeg',
+                    './images/koss-sluchatka-3.jpeg',
+                    './images/koss-sluchatka-4.jpeg'
+                ],
+                shortSummary: 'Lehká sportovní sluchátka Koss / Odolnost proti potu / 3,5mm jack konektor / Vyvážené basy a čistý přednes / Vysoká mechanická odolnost',
+                fullDescription: 'Lehká a spolehlivá sportovní sluchátka značky Koss navržená pro maximální stabilitu při běhu, posilování i cestování. Nabízejí čistý zvuk s výraznými basy a dlouhou životnost bez nutnosti hlídat stav baterie.',
+                highlights: [
+                    'Lehká sportovní konstrukce odolná proti potu a vlhkosti',
+                    'Dynamický zvuk s vyváženými basy',
+                    'Spolehlivý kabel s 3,5mm jack konektorem',
+                    'Snadno vyměnitelné náušníky'
+                ],
+                specsTable: [
+                    ['Typ sluchátek', 'Sportovní, lehká konstrukce'],
+                    ['Připojení', 'Kabelové – 3,5 mm stereo jack'],
+                    ['Odolnost', 'Zvýšená odolnost proti potu'],
+                    ['Záruka a servis', '24 měsíců (zajištěn odborný servis Koss)']
+                ],
+                extraTitle: 'Záruka a servis Koss',
+                extraText: 'Na sluchátka se vztahuje standardní záruka 24 měsíců. Díky kvalitní konstrukci Koss jsou náušníky snadno vyměnitelné.'
+            },
+            {
+                id: 'protein-80',
+                sku: 'SFG-PROT-80',
+                name: 'Syrovátkový Protein 80%',
+                price: 890,
+                originalPrice: null,
+                category: 'doplnky',
+                categoryLabel: 'Doplňky stravy',
+                badge: null,
+                icon: 'fa-bottle-water',
+                images: [
+                    './images/protein-80-1.jpeg',
+                    './images/protein-80-2.jpeg',
+                    './images/protein-80-3.jpeg',
+                    './images/protein-80-4.jpeg'
+                ],
+                shortSummary: 'Syrovátkový proteinový koncentrát WPC 80 / 80 g bílkovin na 100 g / 1000 g (33 dávek) / Bohatý profil BCAA a L-glutaminu / Skvělá rozpustnost bez hrudek',
+                fullDescription: 'Kvalitní syrovátkový proteinový koncentrát (WPC 80) s vysokým obsahem bílkovin a skvělou rozpustností bez hrudek. Podporuje růst a udržení svalové hmoty po náročném tréninku i během dne.',
+                highlights: [
+                    '80 % kvalitních syrovátkových bílkovin (cca 24 g v jedné odměrce)',
+                    'Bohatý profil esenciálních aminokyselin včetně BCAA',
+                    'Výborná stravitelnost bez zbytečných zahušťovadel',
+                    'Balení 1000 g vystačí na 33 plnohodnotných dávek'
+                ],
+                specsTable: [
+                    ['Typ proteinu', 'Syrovátkový koncentrát (WPC 80)'],
+                    ['Obsah bílkovin', '80 g / 100 g (24 g v dávce 30 g)'],
+                    ['Hmotnost balení', '1000 g (33 dávek)'],
+                    ['Alergeny', 'Mléko (obsahuje laktózu)'],
+                    ['Doporučené dávkování', '1 odměrka (30 g) do 200–250 ml vody 1–2× denně']
+                ],
+                extraTitle: 'Složení, dávkování a zákonné upozornění',
+                extraText: 'Složení: Syrovátkový proteinový koncentrát (z mléka), emulgátor (slunečnicový lecitin), aroma, sladidlo (sukralóza). Alergeny: mléko. Doporučené dávkování: Rozmíchejte 1 odměrku (30 g) ve 200–250 ml vody nebo mléka 1–2× denně. Upozornění: Doplněk stravy nenahrazuje pestrou a vyváženou stravu. Skladujte v suchu do 25 °C.'
+            },
+            {
+                id: 'chytre-hodinky',
+                sku: 'SFG-WATCH-01',
+                name: 'Sportovní chytré hodinky',
+                price: 3490,
+                originalPrice: null,
+                category: 'prislusenstvi',
+                categoryLabel: 'Příslušenství',
+                badge: null,
+                icon: 'fa-stopwatch',
+                images: [
+                    './images/chytre-hodinky-1.jpeg',
+                    './images/chytre-hodinky-2.jpeg',
+                    './images/chytre-hodinky-3.jpeg',
+                    './images/chytre-hodinky-4.jpeg'
+                ],
+                shortSummary: 'Multisportovní chytré hodinky / 100+ sportovních režimů / Měření tepu, SpO2 a spánku / Výdrž baterie až 14 dní / Voděodolnost 5 ATM / iOS i Android',
+                fullDescription: 'Multisportovní chytré hodinky pro přesné sledování tepové frekvence, spálených kalorií, spánku i tréninkových zón. Přehledný displej s vysokým jasem je skvěle čitelný i na přímém slunci.',
+                highlights: [
+                    'Více než 100 sportovních režimů (běh, silový trénink, cyklistika)',
+                    'Celodenní měření tepu, SpO2 a analýza spánku',
+                    'Výdrž baterie až 10–14 dní na jedno nabití',
+                    'Voděodolnost 5 ATM a české prostředí aplikace (iOS / Android)'
+                ],
+                specsTable: [
+                    ['Sportovní režimy', '100+ režimů včetně silového tréninku'],
+                    ['Senzory', 'Optický snímač tepu, SpO2, akcelerometr'],
+                    ['Výdrž baterie', '10–14 dní běžného používání'],
+                    ['Voděodolnost', '5 ATM (sprchování, plavání)'],
+                    ['Kompatibilita', 'iOS a Android']
+                ],
+                extraTitle: 'Obsah balení',
+                extraText: 'Chytré hodinky se silikonovým sportovním řemínkem, magnetický nabíjecí USB kabel a český uživatelský manuál.'
+            },
+            {
+                id: 'masazni-valec-ergo',
+                sku: 'SFG-ROLL-01',
+                name: 'Masážní válec Ergo',
+                price: 590,
+                originalPrice: 750,
+                category: 'fitness',
+                categoryLabel: 'Fitness výbava',
+                badge: 'Akce',
+                icon: 'fa-spa',
+                images: [
+                    './images/masazni-valec-1.jpeg',
+                    './images/masazni-valec-2.jpeg',
+                    './images/masazni-valec-3.jpeg',
+                    './images/masazni-valec-4.jpeg'
+                ],
+                shortSummary: 'Pěnový masážní válec (foam roller) / Rozměry 33 × 14 cm / 3D masážní výstupky / Pevné jádro s nosností 150 kg / Odolná EVA pěna',
+                fullDescription: 'Pěnový masážní válec (foam roller) se strukturovaným povrchem pro hloubkovou automasáž svalů, uvolnění ztuhlých fascií a rychlejší regeneraci po sportovním výkonu.',
+                highlights: [
+                    '3D masážní výstupky simulující tlak prstů fyzioterapeuta',
+                    'Vysoce odolná EVA pěna s pevným vnitřním jádrem',
+                    'Nosnost až 150 kg bez deformace tvaru',
+                    'Kompaktní rozměry 33 × 14 cm ideální i do sportovní tašky'
+                ],
+                specsTable: [
+                    ['Rozměry', 'Délka 33 cm, průměr 14 cm'],
+                    ['Materiál', 'EVA pěna + tvrzené PVC jádro'],
+                    ['Nosnost', '150 kg'],
+                    ['Použití', 'Regenerace, uvolnění fascií, mobilita']
+                ],
+                extraTitle: 'Doporučené použití',
+                extraText: 'Vhodné před tréninkem pro prokrvení svalů i po tréninku pro uvolnění zad, stehen, lýtek a hýžďového svalstva.'
+            },
+            {
+                id: 'podlozka-ergo',
+                sku: 'SFG-MAT-01',
+                name: 'Podložka na cvičení Ergo',
+                price: 450,
+                originalPrice: null,
+                category: 'fitness',
+                categoryLabel: 'Fitness výbava',
+                badge: null,
+                icon: 'fa-layer-group',
+                images: [
+                    './images/podlozka-ergo-1.jpeg',
+                    './images/podlozka-ergo-2.jpeg',
+                    './images/podlozka-ergo-3.jpeg',
+                    './images/podlozka-ergo-4.jpeg'
+                ],
+                shortSummary: 'Cvičební podložka 183 × 61 × 0,6 cm / Oboustranný protiskluzový povrch / Ekologický TPE materiál bez PVC / Nosný popruh v balení',
+                fullDescription: 'Komfortní cvičební podložka s protiskluzovou úpravou na obou stranách. Poskytuje spolehlivou oporu kloubům při posilování s vlastní vahou, strečinku i józe.',
+                highlights: [
+                    'Optimální tloušťka 6 mm chrání klouby i páteř',
+                    'Oboustranný protiskluzový povrch drží pevně na podlaze',
+                    'Zdravotně nezávadný TPE materiál bez PVC a latexu',
+                    'Součástí balení je praktický popruh na přenášení'
+                ],
+                specsTable: [
+                    ['Rozměry', '183 × 61 cm'],
+                    ['Tloušťka', '6 mm'],
+                    ['Materiál', 'Ekologický TPE (bez PVC a latexu)'],
+                    ['Příslušenství', 'Popruh pro stažení a přenášení']
+                ],
+                extraTitle: 'Údržba',
+                extraText: 'Po cvičení otřete vlhkým hadříkem s vlažnou vodou a nechte volně uschnout. Nevystavujte dlouhodobě přímému slunečnímu záření.'
+            },
+            {
+                id: 'sejkr-700',
+                sku: 'SFG-SHAK-700',
+                name: 'SimpleFit Premium Šejkr 700ml',
+                price: 199,
+                originalPrice: null,
+                category: 'doplnky',
+                categoryLabel: 'Doplňky stravy',
+                badge: 'Novinka',
+                icon: 'fa-glass-water',
+                images: [
+                    './images/sejkr-700-1.jpeg',
+                    './images/sejkr-700-2.jpeg',
+                    './images/sejkr-700-3.jpeg',
+                    './images/sejkr-700-4.jpeg'
+                ],
+                shortSummary: 'Sportovní šejkr 700 ml / 100% těsnící šroubovací víčko / Míchací mřížka bez hrudek / Bezpečný plast BPA Free / Vhodný do myčky',
+                fullDescription: 'Odolný sportovní šejkr SimpleFit Gear o objemu 700 ml se šroubovacím víčkem, které 100% těsní v každé sportovní tašce, a míchací mřížkou pro dokonale hladký nápoj.',
+                highlights: [
+                    'Objem 700 ml s přehlednou stupnicí v ml i oz',
+                    '100% těsnící šroubovací uzávěr',
+                    'Bezpečný plast bez BPA a DEHP (BPA Free)',
+                    'Integrované sítko pro hladké rozmíchání proteinu'
+                ],
+                specsTable: [
+                    ['Objem', '700 ml'],
+                    ['Materiál', 'Polypropylen (BPA & DEHP Free)'],
+                    ['Údržba', 'Vhodný do myčky nádobí (do 60 °C)'],
+                    ['Barva', 'Černá / tyrkysové detaily SimpleFit']
+                ],
+                extraTitle: 'Doporučení před prvním použitím',
+                extraText: 'Před prvním použitím důkladně vymyjte teplou vodou se saponátem. Nepoužívejte na sycené ani horké nápoje nad 60 °C.'
+            },
+            {
+                id: 'magnesium',
+                sku: 'SFG-MAG-90',
+                name: 'Magnesium Chelate 90 kapslí',
+                price: 299,
+                originalPrice: null,
+                category: 'doplnky',
+                categoryLabel: 'Doplňky stravy',
+                badge: null,
+                icon: 'fa-pills',
+                images: [
+                    './images/magnesium-1.jpeg',
+                    './images/magnesium-2.jpeg',
+                    './images/magnesium-3.jpeg',
+                    './images/magnesium-4.jpeg'
+                ],
+                shortSummary: '100% chelátová forma hořčíku (bisglycinát) / 90 rostlinných kapslí / Maximální vstřebatelnost bez projímavých účinků / Podpora svalů a regenerace',
+                fullDescription: 'Vysoce vstřebatelný hořčík v chelátové formě (bisglycinát hořečnatý). Přispívá ke snížení míry únavy a vyčerpání, normální činnosti svalů a nervové soustavy bez projímavých účinků.',
+                highlights: [
+                    '100% chelátová vazba (bisglycinát hořečnatý) s vysokou vstřebatelností',
+                    'Nedráždí žaludek a nezpůsobuje projímavé účinky',
+                    '90 rostlinných kapslí (zásoba na 30–45 dní)',
+                    'Vhodné pro vegany, bez lepku, laktózy a umělých barviv'
+                ],
+                specsTable: [
+                    ['Forma hořčíku', 'Bisglycinát hořečnatý (chelát)'],
+                    ['Počet kapslí', '90 rostlinných kapslí (HPMC)'],
+                    ['Doporučené dávkování', '2–3 kapsle denně (ideálně po tréninku nebo večer)'],
+                    ['Vhodné pro', 'Vegany, bez lepku a laktózy']
+                ],
+                extraTitle: 'Složení, dávkování a zákonné upozornění',
+                extraText: 'Složení: Bisglycinát hořečnatý, rostlinná kapsle (hydroxypropylmethylcelulóza), protispékavá látka (stearan hořečnatý). Doporučené dávkování: Užívejte 2–3 kapsle denně, zapijte dostatečným množstvím vody. Upozornění: Doplněk stravy. Nepřekračujte doporučené denní dávkování. Není určeno pro děti, těhotné a kojící ženy. Ukládejte mimo dosah dětí.'
+            }
+        ];
+
+        let currentPdpProduct = null;
+        let pdpQty = 1;
+
+        function initProductDetailPage() {
+            const params = new URLSearchParams(window.location.search);
+            const prodId = params.get('id') || 'cinky-24kg';
+            const product = productsCatalog.find(p => p.id === prodId) || productsCatalog[0];
+            currentPdpProduct = product;
+
+            document.title = `${product.name} | SimpleFit Gear`;
+
+            // Drobečková navigace
+            const bcCat = document.getElementById('bc-category-link');
+            const backCat = document.getElementById('back-to-cat-link');
+            if (bcCat) {
+                bcCat.textContent = product.categoryLabel;
+                bcCat.href = `produkty.html?kategorie=${product.category}`;
+            }
+            if (backCat) backCat.href = `produkty.html?kategorie=${product.category}`;
+            document.getElementById('bc-product-name').textContent = product.name;
+
+            // Štítek, kód, nadpis, krátký popis
+            document.getElementById('pdp-sku').textContent = product.sku;
+            document.getElementById('pdp-title').textContent = product.name;
+            document.getElementById('pdp-short-summary').textContent = product.shortSummary;
+            document.getElementById('pdp-fallback-icon').className = `fa-solid ${product.icon} text-5xl text-[#00E5FF]`;
+            document.getElementById('pdp-expected-filename').textContent = product.images[0] || './images/produkt-1.jpeg';
+
+            const badgeEl = document.getElementById('pdp-badge');
+            if (product.badge && badgeEl) {
+                badgeEl.textContent = product.badge;
+                badgeEl.classList.remove('hidden');
+            }
+
+            // Cena + Omnibus doložka u slev
+            document.getElementById('pdp-price').textContent = `${product.price.toLocaleString('cs-CZ')} Kč`;
+            if (product.originalPrice) {
+                document.getElementById('pdp-discount-row')?.classList.remove('hidden');
+                document.getElementById('pdp-omnibus-note')?.classList.remove('hidden');
+                document.getElementById('pdp-original-price').textContent = `${product.originalPrice.toLocaleString('cs-CZ')} Kč`;
+                if (product.badge) document.getElementById('pdp-discount-tag').textContent = product.badge;
+            }
+
+            // Hlavní přednosti
+            document.getElementById('pdp-highlights').innerHTML = product.highlights.map(h => `
+                <li class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-check text-[#00E5FF] mt-1 flex-shrink-0"></i>
+                    <span>${h}</span>
+                </li>
+            `).join('');
+
+            // Spodní záložky (Popis + Tabulka parametrů)
+            document.getElementById('pdp-full-desc-title').textContent = `Popis: ${product.name}`;
+            document.getElementById('pdp-full-desc-text').textContent = product.fullDescription;
+            document.getElementById('pdp-extra-legal-title').textContent = product.extraTitle;
+            document.getElementById('pdp-extra-legal-text').textContent = product.extraText;
+
+            document.getElementById('pdp-specs-table').innerHTML = product.specsTable.map(([key, val]) => `
+                <tr class="hover:bg-[#1a1d24]/60">
+                    <th class="py-3 px-4 font-semibold text-gray-400 w-1/3 bg-[#12151b]">${key}</th>
+                    <td class="py-3 px-4 text-gray-200 font-medium">${val}</td>
+                </tr>
+            `).join('');
+
+            // Galerie obrázků (hlavní + 4 náhledy pro JPEG)
+            renderPdpGallery(product);
+        }
+
+        function renderPdpGallery(product) {
+            const thumbsContainer = document.getElementById('pdp-thumbnails');
+            if (!thumbsContainer) return;
+
+            selectPdpImage(product.images[0], product.icon);
+
+            thumbsContainer.innerHTML = product.images.map((imgSrc, idx) => `
+                <button type="button" onclick="selectPdpImage('${imgSrc}', '${product.icon}')"
+                    class="aspect-square bg-[#161920] border border-gray-800 hover:border-cyan-400 rounded-xl p-2 flex items-center justify-center overflow-hidden relative transition-all focus:outline-none">
+                    <img src="${imgSrc}" alt="Náhled ${idx + 1}" class="w-full h-full object-contain rounded"
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden flex flex-col items-center justify-center text-gray-500">
+                        <i class="fa-solid ${product.icon} text-lg mb-1"></i>
+                        <span class="text-[9px] font-mono">Foto ${idx + 1}</span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectPdpImage(src, iconClass) {
+            const mainImg = document.getElementById('pdp-main-image');
+            const fallback = document.getElementById('pdp-image-fallback');
+            const expectedLabel = document.getElementById('pdp-expected-filename');
+            if (!mainImg || !fallback) return;
+
+            if (expectedLabel) expectedLabel.textContent = src;
+
+            // Zkusíme načíst skutečný JPEG; pokud ještě neexistuje, zobrazíme pěkný placeholder
+            mainImg.onload = function() {
+                mainImg.classList.remove('hidden');
+                fallback.classList.add('hidden');
+            };
+            mainImg.onerror = function() {
+                mainImg.classList.add('hidden');
+                fallback.classList.remove('hidden');
+            };
+            mainImg.src = src;
+        }
+
+        function changePdpQty(delta) {
+            pdpQty = Math.max(1, pdpQty + delta);
+            document.getElementById('pdp-qty').textContent = String(pdpQty);
+        }
+
+        function switchPdpTab(tabName) {
+            ['popis', 'parametry', 'doprava'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const content = document.getElementById(`tab-content-${t}`);
+                if (t === tabName) {
+                    btn.className = 'px-5 py-2.5 rounded-xl bg-[#00E5FF] text-gray-950 font-extrabold text-xs sm:text-sm transition-all';
+                    content?.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-5 py-2.5 rounded-xl bg-[#161920] hover:bg-gray-800 text-gray-300 font-semibold text-xs sm:text-sm border border-gray-800 transition-all';
+                    content?.classList.add('hidden');
+                }
+            });
+        }
+
+        // Košík sdílený přes localStorage s index.html a produkty.html
+        let cart = [];
+        try {
+            const saved = localStorage.getItem('simplefit_cart');
+            cart = saved ? JSON.parse(saved).filter(item => item && item.id && typeof item.price === 'number') : [];
+        } catch (e) { cart = []; }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalPriceEl = document.getElementById('cart-total-price');
+            const cartCountEl = document.getElementById('cart-count');
+            const titleCountEl = document.getElementById('cart-dropdown-count-title');
+
+            const totalItemsCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            if (cartCountEl) {
+                cartCountEl.textContent = totalItemsCount;
+                cartCountEl.classList.toggle('hidden', totalItemsCount === 0);
+            }
+            if (titleCountEl) titleCountEl.textContent = `${totalItemsCount} položek`;
+            if (!container) return;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs">Váš košík je zatím prázdný.</div>';
+                if (totalPriceEl) totalPriceEl.textContent = '0 Kč';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                total += item.price * item.quantity;
+                return `
+                    <div class="flex items-center justify-between bg-[#181d24] p-2.5 rounded-xl border border-gray-800 space-x-2">
+                        <img src="${item.image}" class="w-9 h-9 object-cover rounded-lg bg-gray-900" onerror="this.src='./logo.jpeg'">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-white text-xs truncate">${item.name}</div>
+                            <div class="text-[11px] text-cyan-400">${item.quantity}× ${item.price.toLocaleString('cs-CZ')} Kč</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if (totalPriceEl) totalPriceEl.textContent = `${total.toLocaleString('cs-CZ')} Kč`;
+        }
+
+        function addPdpToCart() {
+            if (!currentPdpProduct) return;
+            const existing = cart.find(i => i.id === currentPdpProduct.id);
+            // Pokud existuje nahraná 1. fotka, použijeme ji, jinak logo
+            const mainImg = document.getElementById('pdp-main-image');
+            const imgToSave = (mainImg && !mainImg.classList.contains('hidden')) ? currentPdpProduct.images[0] : './logo.jpeg';
+
+            if (existing) existing.quantity += pdpQty;
+            else cart.push({ id: currentPdpProduct.id, name: currentPdpProduct.name, price: currentPdpProduct.price, image: imgToSave, quantity: pdpQty });
+
+            localStorage.setItem('simplefit_cart', JSON.stringify(cart));
+            renderCart();
+
+            const btn = document.getElementById('pdp-add-btn');
+            if (btn) {
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Přidáno do košíku!</span>';
+                btn.classList.replace('bg-[#00E5FF]', 'bg-emerald-400');
+                setTimeout(() => {
+                    btn.innerHTML = origHtml;
+                    btn.classList.replace('bg-emerald-400', 'bg-[#00E5FF]');
+                }, 1400);
+            }
+        }
+
+        function goToCartPage() {
+            window.location.href = 'produkty.html?otevritKosik=1';
+        }
+
+        function handleProfileClick() {
+            window.location.href = 'produkty.html';
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-nav-menu')?.classList.toggle('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initProductDetailPage();
+            renderCart();
+        });
+    </script>
+</body>
+</html>
