@@ -1852,7 +1852,9 @@
             const initialCategory = params.get('kategorie') || 'all';
             openSubcategory(initialCategory, false);
             renderCart();
-
+if (params.get('otevritKosik') === '1') {
+    goToCartPage();
+}
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (user) {
                 updateUserProfileNav(user);
