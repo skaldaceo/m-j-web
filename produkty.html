@@ -854,7 +854,7 @@
             }
 
             grid.innerHTML = filtered.map(item => `
-                <div class="bg-[#161920] rounded-2xl overflow-hidden border border-gray-800 group hover:border-cyan-500/50 transition-all flex flex-col justify-between shadow-lg">
+                <div onclick="openProductModal('${item.id}')" class="cursor-pointer bg-[#161920] rounded-2xl overflow-hidden border border-gray-800 group hover:border-cyan-500/50 transition-all flex flex-col justify-between shadow-lg">
                     <div class="h-52 bg-[#0b0c10] flex items-center justify-center relative overflow-hidden">
                         <i class="fa-solid ${item.icon} text-6xl text-gray-700 group-hover:text-cyan-400/60 transition-colors transform group-hover:scale-110 duration-300"></i>
                         ${item.badge ? `<span class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow">${item.badge}</span>` : ''}
@@ -869,7 +869,7 @@
                                 <span class="text-lg font-extrabold text-white">${item.price.toLocaleString('cs-CZ')} Kč</span>
                                 ${item.originalPrice ? `<span class="text-xs text-gray-500 line-through block">${item.originalPrice.toLocaleString('cs-CZ')} Kč</span>` : ''}
                             </div>
-                            <button type="button" onclick="addToCart('${item.id}', '${item.name}', ${item.price}, './logo.jpeg', event)" class="bg-[#2a2e39] hover:bg-cyan-400 hover:text-gray-900 text-white w-10 h-10 rounded-xl flex items-center justify-center transition-colors shadow">
+                            <button type="button" onclick="event.stopPropagation(); addToCart('${item.id}', '${item.name}', ${item.price}, './logo.jpeg', event)" class="bg-[#2a2e39] hover:bg-cyan-400 hover:text-gray-900 text-white w-10 h-10 rounded-xl flex items-center justify-center transition-colors shadow">
                                 <i class="fa-solid fa-cart-plus"></i>
                             </button>
                         </div>
