@@ -1161,6 +1161,41 @@
             renderCart();
         }
 
+        let cartAutoCloseTimer = null;
+
+        function showCartPreviewTemporarily() {
+            const cartBtn = document.getElementById('cart-btn');
+            const cartDropdown = document.getElementById('cart-dropdown');
+            const cartWrapper = document.getElementById('cart-wrapper');
+            const cartCard = cartDropdown?.firstElementChild;
+
+            if (cartBtn) {
+                cartBtn.classList.remove('animate-cart-bounce');
+                void cartBtn.offsetWidth;
+                cartBtn.classList.add('animate-cart-bounce');
+            }
+
+            if (cartDropdown) {
+                // Plynulé vysunutí dolů + tyrkysový záblesk rámečku přesně po dopadu kuličky
+                cartDropdown.classList.remove('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                cartDropdown.classList.add('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+
+                if (cartCard) {
+                    cartCard.classList.add('border-[#00E5FF]', 'shadow-[0_10px_40px_rgba(0,229,255,0.22)]');
+                    setTimeout(() => {
+                        cartCard.classList.remove('border-[#00E5FF]', 'shadow-[0_10px_40px_rgba(0,229,255,0.22)]');
+                    }, 900);
+                }
+
+                clearTimeout(cartAutoCloseTimer);
+                cartAutoCloseTimer = setTimeout(() => {
+                    if (cartWrapper && cartWrapper.matches(':hover')) return;
+                    cartDropdown.classList.remove('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+                    cartDropdown.classList.add('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                }, 2500);
+            }
+        }
+
         function animateFlyToCart(startingButton) {
             const cartBtn = document.getElementById('cart-btn');
             if (!cartBtn || !startingButton) return;
@@ -1169,7 +1204,7 @@
             const endRect = cartBtn.getBoundingClientRect();
 
             const flyingDot = document.createElement('div');
-            flyingDot.className = 'fixed bg-cyan-400 rounded-full z-[9999] pointer-events-none transition-all duration-700 cubic-bezier(0.2, 0.8, 0.2, 1) shadow-lg shadow-cyan-400/80 flex items-center justify-center text-gray-900';
+            flyingDot.className = 'fixed bg-cyan-400 rounded-full z-[9999] pointer-events-none transition-all duration-700 cubic-bezier(0.2, 0.8, 0.2, 1) shadow-lg shadow-cyan-400/50 flex items-center justify-center text-gray-900';
             flyingDot.style.width = '26px';
             flyingDot.style.height = '26px';
             flyingDot.style.left = `${startRect.left + startRect.width / 2 - 13}px`;
@@ -1185,6 +1220,7 @@
                 flyingDot.style.opacity = '0.4';
             });
 
+            // Až po 700 ms (v momentě dopadu kuličky do košíku) se aktualizuje číslo a vysune náhled
             setTimeout(() => {
                 flyingDot.remove();
                 saveAndRenderCart();
@@ -1193,6 +1229,7 @@
                     cartCountEl.classList.add('scale-150');
                     setTimeout(() => cartCountEl.classList.remove('scale-150'), 250);
                 }
+                showCartPreviewTemporarily();
             }, 700);
         }
 
