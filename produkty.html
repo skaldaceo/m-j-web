@@ -817,13 +817,13 @@
         }
 
         function handleTopRowClick(id, name, price, image, event) {
-            if (event && event.target.closest('.top-row-cart-btn')) {
-                const btn = event.currentTarget.querySelector('.top-row-cart-btn') || event.currentTarget;
-                addToCart(id, name, price, image, { currentTarget: btn });
-                return;
-            }
-            openProductModal(id);
-        }
+    if (event && event.target.closest('.top-row-cart-btn')) {
+        const btn = event.currentTarget.querySelector('.top-row-cart-btn') || event.currentTarget;
+        addToCart(id, name, price, image, { currentTarget: btn });
+        return;
+    }
+    window.location.href = `produkt.html?id=${id}`;
+}
 
         function renderProductsGrid() {
             const grid = document.getElementById('products-grid');
