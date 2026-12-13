@@ -865,13 +865,22 @@
         // Vysvětlující modál pro štítky (Stav zboží: Nové / Záruka 24 měsíců / Garance vrácení do 14 dnů)
         const badgeInfoContent = {
             new: {
-                tag: 'Stav zboží',
+                tag: 'Stav zboží: Nové',
                 icon: 'fa-box-open',
                 iconColor: 'text-white bg-gray-800 border-gray-600',
-                title: 'Zboží je 100% nové a nepoužité',
-                text: 'Veškerý sortiment na SimpleFit Gear prodáváme výhradně jako zcela nový, nepoužitý a v originálním nepoškozeném balení přímo od prověřených výrobců a oficiálních distributorů.',
+                title: 'Tento kus je zcela nový a nepoužitý',
+                text: 'Konkrétní nabízený kus je 100% nový, nepoužitý a v originálním neporušeném balení s kompletním příslušenstvím.',
                 linkUrl: null,
                 linkText: null
+            },
+            unboxed: {
+                tag: 'Stav zboží: Rozbaleno',
+                icon: 'fa-box',
+                iconColor: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+                title: 'Rozbalené zboží (vráceno do 14 dnů)',
+                text: 'Tento kus byl zákazníkem rozbalen a vrácen v zákonné 14denní lhůtě. Zboží je odborně zkontrolované, 100% funkční, bez známek opotřebení (může mít pouze porušený nebo náhradní obal) a vztahuje se na něj plná záruka.',
+                linkUrl: 'obchodni-podminky.html#reklamacni-rad',
+                linkText: 'Zobrazit záruční podmínky v obchodních podmínkách'
             },
             warranty: {
                 tag: 'Reklamační řád',
