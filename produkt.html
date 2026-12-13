@@ -981,10 +981,37 @@
             if (totalPriceEl) totalPriceEl.textContent = `${total.toLocaleString('cs-CZ')} Kč`;
         }
 
+        let cartAutoCloseTimer = null;
+
+        function showCartPreviewTemporarily() {
+            const cartBtn = document.getElementById('cart-btn');
+            const cartCountEl = document.getElementById('cart-count');
+            const cartDropdown = document.getElementById('cart-dropdown');
+            const cartWrapper = document.getElementById('cart-wrapper');
+
+            if (cartBtn) {
+                cartBtn.classList.remove('animate-cart-bounce');
+                void cartBtn.offsetWidth;
+                cartBtn.classList.add('animate-cart-bounce');
+            }
+            if (cartCountEl) {
+                cartCountEl.classList.add('scale-125');
+                setTimeout(() => cartCountEl.classList.remove('scale-125'), 300);
+            }
+
+            if (cartDropdown) {
+                cartDropdown.classList.remove('hidden');
+                clearTimeout(cartAutoCloseTimer);
+                cartAutoCloseTimer = setTimeout(() => {
+                    if (cartWrapper && cartWrapper.matches(':hover')) return;
+                    cartDropdown.classList.add('hidden');
+                }, 2500);
+            }
+        }
+
         function addPdpToCart() {
             if (!currentPdpProduct) return;
             const existing = cart.find(i => i.id === currentPdpProduct.id);
-            // Pokud existuje nahraná 1. fotka, použijeme ji, jinak logo
             const mainImg = document.getElementById('pdp-main-image');
             const imgToSave = (mainImg && !mainImg.classList.contains('hidden')) ? currentPdpProduct.images[0] : './logo.jpeg';
 
@@ -993,6 +1020,7 @@
 
             localStorage.setItem('simplefit_cart', JSON.stringify(cart));
             renderCart();
+            showCartPreviewTemporarily();
 
             const btn = document.getElementById('pdp-add-btn');
             if (btn) {
@@ -1002,7 +1030,7 @@
                 setTimeout(() => {
                     btn.innerHTML = origHtml;
                     btn.classList.replace('bg-emerald-400', 'bg-[#00E5FF]');
-                }, 1400);
+                }, 1500);
             }
         }
 
