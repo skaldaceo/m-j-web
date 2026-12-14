@@ -1032,34 +1032,35 @@ if (btnPrihlasit) {
         password: password,
       });
 
-     if (error) throw error;
+      if (error) throw error;
 
-        // Načtení jména a aktualizace navigace
-        await updateUserProfileNav(data.user);
+      // Načtení jména a aktualizace navigace
+      await updateUserProfileNav(data.user);
 
-        // Zavření modálního okna přihlášení
-        window.location.reload();
+      // Zavření modálního okna přihlášení
+      window.location.reload();
 
     } catch (err) {
-        console.error('Chyba při přihlášení:', err);
-        alert('Chyba při přihlášení: ' + err.message);
+      console.error('Chyba při přihlášení:', err);
+      alert('Chyba při přihlášení: ' + err.message);
     }
-});
+  });
+}
 
 // Přihlášení přes Google a Facebook (globální funkce pro onclick v HTML)
 window.signInWithOAuthProvider = async function(provider) {
-    try {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
-            provider: provider,
-            options: {
-                redirectTo: window.location.origin + window.location.pathname
-            }
-        });
-        if (error) throw error;
-    } catch (err) {
-        console.error('Chyba při OAuth přihlášení:', err);
-        alert('Chyba při přihlášení přes ' + provider + ': ' + err.message);
-    }
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: provider,
+      options: {
+        redirectTo: window.location.origin + window.location.pathname
+      }
+    });
+    if (error) throw error;
+  } catch (err) {
+    console.error('Chyba při OAuth přihlášení:', err);
+    alert('Chyba při přihlášení přes ' + provider + ': ' + err.message);
+  }
 };
 
 // 2. Automatické zachování přihlášení po načtení / obnovení stránky
@@ -1096,17 +1097,18 @@ if (btnForgotPassword) {
     }
   });
 }
+
 // Inteligentní kliknutí na profil v navigaci (vyjetí menu / přihlášení)
 async function handleProfileClick() {
-    const { data: { user } } = await supabaseClient.auth.getUser();
-    
-    if (user) {
-        const dropdown = document.getElementById('profileDropdown');
-        await loadUserProfileDropdown(user);
-        dropdown.classList.toggle('hidden');
-    } else {
-        openModal('loginModal');
-    }
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  
+  if (user) {
+    const dropdown = document.getElementById('profileDropdown');
+    await loadUserProfileDropdown(user);
+    dropdown.classList.toggle('hidden');
+  } else {
+    openModal('loginModal');
+  }
 }
 
 // Zavření rozbalovacího menu
