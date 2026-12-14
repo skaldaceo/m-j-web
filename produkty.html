@@ -1131,6 +1131,17 @@
                 alert('Chyba: ' + err.message);
             }
         });
+        async function signInWithOAuthProvider(provider) {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: provider, // 'google' nebo 'facebook'
+        options: {
+            redirectTo: window.location.origin + window.location.pathname
+        }
+    });
+    if (error) {
+        alert('Chyba při přihlášení přes ' + provider + ': ' + error.message);
+    }
+}
 
         // Registrace
         function checkPassword() {
