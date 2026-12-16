@@ -58,12 +58,32 @@
 
                 <!-- Ikony a akce -->
                 <div class="flex items-center space-x-4 sm:space-x-6">
-                    <!-- Odkaz na Profil / Přihlášení -->
-                    <a href="registracni-udaje.html" class="text-gray-300 hover:text-cyan-400 font-medium transition-colors flex flex-col items-center">
-                        <i class="fa-regular fa-user text-xl"></i>
-                        <span class="text-[10px] mt-1 hidden md:block">Profil</span>
-                    </a>
+                    <!-- Tlačítko Profilu s rozevíracím zákaznickým menu -->
+<div class="relative">
+    <button onclick="handleProfileClick()" class="text-gray-300 hover:text-cyan-400 font-medium transition-colors flex flex-col items-center focus:outline-none">
+        <i class="fa-regular fa-user text-xl"></i>
+        <span id="nav-profile-text" class="text-[10px] mt-1 hidden md:block">Profil</span>
+    </button>
 
+    <!-- Rozevírací nabídka přímo pod tlačítkem -->
+    <div id="profileDropdown" class="absolute right-0 mt-3 w-60 bg-[#181d24] border border-gray-800 rounded-xl shadow-2xl py-3 px-4 hidden z-50">
+        <div class="border-b border-gray-800 pb-3 mb-2 text-left">
+            <div id="profile-dropdown-name" class="font-bold text-white text-base truncate">Načítám...</div>
+            <div id="profile-dropdown-email" class="text-xs text-gray-400 truncate">načítám...</div>
+        </div>
+
+        <div class="flex flex-col space-y-1 text-sm text-left">
+            <a href="objednavky.html" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Objednávky</a>
+            <a href="index.html#faktury" onclick="toggleProfileDropdown()" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Faktury</a>
+            <a href="reklamace.html" onclick="toggleProfileDropdown()" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Reklamace / Servis</a>
+            <a href="registracni-udaje.html" onclick="toggleProfileDropdown()" class="px-3 py-2 rounded-lg text-gray-300 hover:bg-[#252e3b] hover:text-white transition-colors">Registrační údaje</a>
+            <button onclick="handleLogout()" class="w-full text-left px-3 py-2 rounded-lg text-cyan-400 hover:bg-red-500/10 hover:text-red-400 transition-colors border-t border-gray-800 mt-1 pt-2 flex items-center justify-between focus:outline-none">
+                <span>Odhlásit se</span>
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+            </button>
+        </div>
+    </div>
+</div>
                     <!-- Odkaz do Košíku / Katalogu -->
                     <a href="produkty.html" class="text-gray-300 hover:text-cyan-400 transition-colors relative flex flex-col items-center py-1">
                         <div class="relative">
