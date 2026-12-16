@@ -1063,9 +1063,10 @@
 
         let cartAutoCloseTimeout = null;
 
-        function triggerCartIconShake() {
+       function triggerCartIconShake() {
             const cartBtn = document.getElementById('cart-btn');
             const badge = document.getElementById('cart-count');
+            const dropdown = document.getElementById('cart-dropdown');
 
             if (cartBtn) {
                 cartBtn.classList.remove('animate-cart-shake');
@@ -1076,6 +1077,17 @@
             if (badge) {
                 badge.classList.add('scale-125');
                 setTimeout(() => badge.classList.remove('scale-125'), 300);
+            }
+
+            if (dropdown) {
+                dropdown.classList.remove('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                dropdown.classList.add('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+
+                clearTimeout(cartAutoCloseTimeout);
+                cartAutoCloseTimeout = setTimeout(() => {
+                    dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+                    dropdown.classList.add('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                }, 2500);
             }
         }
 
