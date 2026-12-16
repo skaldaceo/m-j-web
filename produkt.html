@@ -1051,6 +1051,29 @@
             renderCart();
         }
 
+        let cartAutoCloseTimeout = null;
+
+        function triggerCartDropdownAnimation() {
+            const dropdown = document.getElementById('cart-dropdown');
+            const badge = document.getElementById('cart-count');
+
+            if (badge) {
+                badge.classList.add('scale-125');
+                setTimeout(() => badge.classList.remove('scale-125'), 300);
+            }
+
+            if (dropdown) {
+                dropdown.classList.remove('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                dropdown.classList.add('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+
+                clearTimeout(cartAutoCloseTimeout);
+                cartAutoCloseTimeout = setTimeout(() => {
+                    dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+                    dropdown.classList.add('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
+                }, 2500);
+            }
+        }
+
         function addPdpToCart() {
             if (!currentPdpProduct) return;
             const existing = cart.find(i => i.id === currentPdpProduct.id);
@@ -1066,6 +1089,7 @@
                 });
             }
             saveAndRenderCart();
+            triggerCartDropdownAnimation();
 
             const btn = document.getElementById('pdp-add-btn');
             if (btn) {
