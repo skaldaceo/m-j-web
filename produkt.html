@@ -1063,24 +1063,48 @@
 
         let cartAutoCloseTimeout = null;
 
-        function triggerCartDropdownAnimation() {
-            const dropdown = document.getElementById('cart-dropdown');
+        function triggerCartIconShake() {
+            const cartBtn = document.getElementById('cart-btn');
             const badge = document.getElementById('cart-count');
+
+            if (cartBtn) {
+                cartBtn.classList.remove('animate-cart-shake');
+                void cartBtn.offsetWidth; // reset animace při rychlém klikání
+                cartBtn.classList.add('animate-cart-shake');
+            }
 
             if (badge) {
                 badge.classList.add('scale-125');
                 setTimeout(() => badge.classList.remove('scale-125'), 300);
             }
+        }
 
-            if (dropdown) {
-                dropdown.classList.remove('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
-                dropdown.classList.add('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+        function addPdpToCart() {
+            if (!currentPdpProduct) return;
+            const existing = cart.find(i => i.id === currentPdpProduct.id);
+            if (existing) {
+                existing.quantity += pdpQty;
+            } else {
+                cart.push({
+                    id: currentPdpProduct.id,
+                    name: currentPdpProduct.name,
+                    price: currentPdpProduct.price,
+                    image: currentPdpProduct.images[0] || './logo.jpeg',
+                    quantity: pdpQty
+                });
+            }
+            saveAndRenderCart();
+            triggerCartIconShake();
 
-                clearTimeout(cartAutoCloseTimeout);
-                cartAutoCloseTimeout = setTimeout(() => {
-                    dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0', 'scale-100', 'pointer-events-auto');
-                    dropdown.classList.add('opacity-0', 'invisible', '-translate-y-2', 'scale-95', 'pointer-events-none');
-                }, 2500);
+            const btn = document.getElementById('pdp-add-btn');
+            if (btn) {
+                const origHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Přidáno do košíku</span>';
+                btn.classList.replace('bg-[#00E5FF]', 'bg-emerald-400');
+                setTimeout(() => {
+                    btn.innerHTML = origHTML;
+                    btn.classList.replace('bg-emerald-400', 'bg-[#00E5FF]');
+                }, 1500);
             }
         }
 
