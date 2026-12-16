@@ -79,13 +79,38 @@
 </div>
 
                     <!-- Odkaz do Košíku / Katalogu -->
-                    <a href="produkty.html" class="text-gray-300 hover:text-cyan-400 transition-colors relative flex flex-col items-center py-1">
-                        <div class="relative">
-                            <i class="fa-solid fa-cart-shopping text-xl"></i>
-                            <span id="nav-cart-badge" class="absolute -bottom-1 -right-2 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
-                        </div>
-                        <span class="text-[10px] mt-1 hidden md:block">Košík</span>
-                    </a>
+                   <div class="relative group" id="cart-wrapper">
+    <button type="button" id="cart-btn" onclick="goToCartPage()" class="text-gray-300 hover:text-cyan-400 transition-colors relative flex flex-col items-center focus:outline-none py-1">
+        <div class="relative">
+            <i class="fa-solid fa-cart-shopping text-xl"></i>
+            <span id="cart-count" class="absolute -bottom-1 -right-2 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden transition-transform duration-300 transform">0</span>
+        </div>
+        <span class="text-[10px] mt-1 hidden md:block">Košík</span>
+    </button>
+
+    <div id="cart-dropdown" class="absolute right-0 top-full pt-2 w-80 md:w-96 opacity-0 invisible -translate-y-2 scale-95 pointer-events-none md:group-hover:opacity-100 md:group-hover:visible md:group-hover:translate-y-0 md:group-hover:scale-100 md:group-hover:pointer-events-auto z-[80] transition-all duration-300 ease-out origin-top-right">
+        <div class="bg-[#1a1d24] border border-gray-700 shadow-2xl rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-[#181d24]">
+                <span class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-cyan-400"></i> Nákupní košík
+                </span>
+                <span id="cart-dropdown-count-title" class="text-xs text-gray-400">0 položek</span>
+            </div>
+
+            <div id="cart-items-container" class="p-3 max-h-64 overflow-y-auto space-y-3"></div>
+
+            <div class="p-4 border-t border-gray-800 bg-[#181d24] space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400">Celková cena:</span>
+                    <span id="cart-total-price" class="text-lg font-bold text-cyan-400">0 Kč</span>
+                </div>
+                <button type="button" onclick="goToCartPage()" class="w-full bg-cyan-400 hover:bg-cyan-300 text-gray-900 font-bold py-2.5 rounded-xl text-sm transition-colors shadow-lg shadow-cyan-500/10">
+                    Pokračovat k objednávce
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
                     <!-- Tlačítko mobilního hamburger menu -->
                     <button type="button" onclick="toggleMobileMenu()" aria-label="Otevřít menu"
