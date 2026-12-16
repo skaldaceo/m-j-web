@@ -369,5 +369,288 @@
             </div>
         </div>
     </footer>
+    <!-- MODÁLNÍ OKNA PRO PROFIL (Přihlášení / Registrace) -->
+<div id="modalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <!-- PŘIHLÁŠENÍ -->
+    <div id="loginModal" class="bg-[#1a1d24] w-full max-w-md rounded-2xl border border-gray-700 shadow-2xl overflow-hidden hidden transform transition-all">
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-white">Přihlášení</h3>
+            <button onclick="closeModals()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">E-mailová adresa</label>
+                <input type="email" id="login-email" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2.5 px-3 text-white focus:border-cyan-400 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Heslo</label>
+                <input type="password" id="login-password" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2.5 px-3 text-white focus:border-cyan-400 focus:outline-none">
+            </div>
+            <button type="button" id="btn-forgot-password" class="text-sm text-cyan-400 hover:underline mb-2 block w-full text-right">Zapomněli jste heslo?</button>
+            <button id="btn-prihlasit" class="w-full bg-[#00E5FF] hover:bg-cyan-400 text-gray-900 font-bold py-3 rounded-lg mt-2">Přihlásit se</button>
+            <div class="text-center mt-4 text-sm text-gray-400">
+                Nemáte ještě účet? <button onclick="switchToRegister()" class="text-cyan-400 hover:underline font-semibold">Registrace</button>
+            </div>
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-800"></div></div>
+                <div class="relative flex justify-center text-xs"><span class="px-3 bg-[#161920] text-gray-500">nebo</span></div>
+            </div>
+            <div class="space-y-2.5">
+                <button type="button" onclick="signInWithOAuthProvider('google')" class="w-full py-2.5 px-4 bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm rounded-xl border border-gray-300 transition-colors flex items-center justify-center gap-3 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99-3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                    <span>Přihlásit se přes Google</span>
+                </button>
+                <button type="button" onclick="signInWithOAuthProvider('facebook')" class="w-full py-2.5 px-4 bg-[#1877F2] hover:bg-[#166fe5] text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-3 shadow-sm">
+                    <i class="fa-brands fa-facebook text-base"></i>
+                    <span>Přihlásit se přes Facebook</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTRACE -->
+    <div id="registerModal" class="bg-[#1a1d24] w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-700 shadow-2xl hidden transform transition-all">
+        <div class="sticky top-0 bg-[#1a1d24] p-6 border-b border-gray-800 flex justify-between items-center z-10">
+            <h3 class="text-xl font-bold text-white">Nová registrace</h3>
+            <button onclick="closeModals()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        <div class="p-6 space-y-6">
+            <div>
+                <h4 class="text-cyan-400 font-semibold mb-3 border-b border-gray-800 pb-1">Přihlašovací údaje</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><input type="text" id="reg-jmeno" placeholder="Jméno" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                    <div><input type="text" id="reg-prijmeni" placeholder="Příjmení" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                    <div class="md:col-span-2"><input type="email" id="reg-email" placeholder="E-mail" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                    <div class="md:col-span-2 flex gap-2">
+                        <select id="reg-predvolba" class="w-32 bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
+                            <option value="+420">+420 (CZ)</option>
+                            <option value="+421">+421 (SK)</option>
+                            <option value="+49">+49 (DE)</option>
+                            <option value="+43">+43 (AT)</option>
+                        </select>
+                        <input type="tel" id="reg-telefon" placeholder="Telefonní číslo" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <input type="password" id="reg-pwd" onkeyup="checkPassword()" placeholder="Heslo" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
+                        <p id="pwd-req" class="text-xs text-gray-500 mt-1">Min. 8 znaků, 1 velké písmeno, 1 číslice</p>
+                    </div>
+                    <div>
+                        <input type="password" id="reg-pwd-2" onkeyup="checkPasswordMatch()" placeholder="Heslo pro ověření" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none">
+                        <p id="pwd-match" class="text-xs text-red-500 mt-1 hidden font-semibold">Hesla se neshodují!</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-cyan-400 font-semibold mb-3 border-b border-gray-800 pb-1">Fakturační údaje</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2"><input type="text" id="reg-firma" placeholder="Jméno a Příjmení / Firma" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                    <div class="md:col-span-2"><input type="text" id="reg-ulice" placeholder="Ulice a číslo popisné" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                    <div>
+                        <select id="country" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none appearance-none">
+                            <option value="CZ" selected>Česká republika</option>
+                            <option value="SK">Slovensko</option>
+                            <option value="DE">Německo</option>
+                            <option value="AT">Rakousko</option>
+                        </select>
+                    </div>
+                    <div><input type="text" id="reg-psc" placeholder="PSČ" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                    <div class="md:col-span-2"><input type="text" id="reg-mesto" placeholder="Město" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg py-2 px-3 text-white focus:border-cyan-400 focus:outline-none"></div>
+                </div>
+            </div>
+            <div class="pt-4 border-t border-gray-800 flex justify-between items-center">
+                <button onclick="switchToLogin()" class="text-sm text-gray-400 hover:text-white">Zpět na přihlášení</button>
+                <button id="btn-registrovat" class="bg-[#00E5FF] hover:bg-cyan-400 text-gray-900 font-bold py-3 px-8 rounded-lg">Registrovat se</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+    const supabaseUrl = 'https://rtqujirvdyzkdmxzvvfa.supabase.co';
+    const supabaseKey = 'sb_publishable_OBjCg-l66656Z0CLFqQ7jw_4QoqgaZB';
+    const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+    const backdrop = document.getElementById('modalBackdrop');
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+
+    function openModal(modalId) {
+        backdrop?.classList.remove('hidden');
+        document.getElementById(modalId)?.classList.remove('hidden');
+    }
+
+    function closeModals() {
+        backdrop?.classList.add('hidden');
+        loginModal?.classList.add('hidden');
+        registerModal?.classList.add('hidden');
+    }
+
+    function switchToRegister() {
+        loginModal?.classList.add('hidden');
+        registerModal?.classList.remove('hidden');
+    }
+
+    function switchToLogin() {
+        registerModal?.classList.add('hidden');
+        loginModal?.classList.remove('hidden');
+    }
+
+    backdrop?.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModals();
+    });
+
+    async function updateUserProfileNav(user) {
+        const profileTextEl = document.getElementById('nav-profile-text');
+        if (!profileTextEl) return;
+
+        if (user) {
+            const { data } = await supabaseClient
+                .from('fakturacni_udaje')
+                .select('jmeno')
+                .eq('user_id', user.id)
+                .single();
+
+            profileTextEl.innerText = (data && data.jmeno) ? data.jmeno : 'Můj účet';
+        } else {
+            profileTextEl.innerText = 'Profil';
+        }
+    }
+
+    async function loadUserProfileDropdown(user) {
+        const emailEl = document.getElementById('profile-dropdown-email');
+        const nameEl = document.getElementById('profile-dropdown-name');
+        if (emailEl) emailEl.textContent = user.email;
+        
+        const { data } = await supabaseClient
+            .from('fakturacni_udaje')
+            .select('jmeno, prijmeni')
+            .eq('user_id', user.id)
+            .single();
+            
+        if (nameEl) {
+            const fullName = data ? `${data.jmeno || ''} ${data.prijmeni || ''}`.trim() : '';
+            nameEl.textContent = fullName || 'Zákazník';
+        }
+    }
+
+    async function handleProfileClick() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (user) {
+            const dropdown = document.getElementById('profileDropdown');
+            await loadUserProfileDropdown(user);
+            dropdown?.classList.toggle('hidden');
+        } else {
+            openModal('loginModal');
+        }
+    }
+
+    function toggleProfileDropdown() {
+        document.getElementById('profileDropdown')?.classList.add('hidden');
+    }
+
+    window.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('profileDropdown');
+        const profileBtn = document.getElementById('nav-profile-text')?.parentElement;
+        if (dropdown && !dropdown.classList.contains('hidden')) {
+            if (!profileBtn?.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        }
+    });
+
+    async function handleLogout() {
+        toggleProfileDropdown();
+        localStorage.removeItem('checkoutFormData');
+        await supabaseClient.auth.signOut();
+        window.location.reload();
+    }
+
+    document.getElementById('btn-prihlasit')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        if (!email || !password) { alert('Vyplňte prosím e-mail i heslo.'); return; }
+        try {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            await updateUserProfileNav(data.user);
+            window.location.reload();
+        } catch (err) { alert('Chyba při přihlášení: ' + err.message); }
+    });
+
+    document.getElementById('btn-forgot-password')?.addEventListener('click', async () => {
+        const email = document.getElementById('login-email')?.value.trim() || '';
+        if (!email) { alert('Nejprve zadejte svůj e-mail do přihlašovacího políčka výše.'); return; }
+        try {
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+            if (error) throw error;
+            alert('Odkaz pro obnovení hesla byl odeslán na e-mail: ' + email);
+        } catch (err) { alert('Chyba: ' + err.message); }
+    });
+
+    async function signInWithOAuthProvider(provider) {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: provider,
+            options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) alert('Chyba při přihlášení přes ' + provider + ': ' + error.message);
+    }
+
+    function checkPassword() {
+        const pwd = document.getElementById('reg-pwd').value;
+        const reqText = document.getElementById('pwd-req');
+        if (pwd.length > 8 && /[A-Z]/.test(pwd) && /\d/.test(pwd)) {
+            reqText.innerText = "Heslo je silné a splňuje podmínky.";
+            reqText.classList.replace('text-gray-500', 'text-cyan-500');
+        } else {
+            reqText.innerText = "Min. 8 znaků, 1 velké písmeno, 1 číslice";
+            reqText.classList.replace('text-cyan-500', 'text-gray-500');
+        }
+        checkPasswordMatch();
+    }
+
+    function checkPasswordMatch() {
+        const pwd1 = document.getElementById('reg-pwd').value;
+        const pwd2 = document.getElementById('reg-pwd-2').value;
+        const matchMsg = document.getElementById('pwd-match');
+        if (pwd2.length > 0 && pwd1 !== pwd2) matchMsg.classList.remove('hidden');
+        else matchMsg.classList.add('hidden');
+    }
+
+    document.getElementById('btn-registrovat')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('reg-email').value;
+        const heslo = document.getElementById('reg-pwd').value;
+        const telefon = document.getElementById('reg-predvolba').value + ' ' + document.getElementById('reg-telefon').value;
+        const firma = document.getElementById('reg-firma').value;
+        const ulice = document.getElementById('reg-ulice').value;
+        const psc = document.getElementById('reg-psc').value;
+        const jmeno = document.getElementById('reg-jmeno').value;
+        const prijmeni = document.getElementById('reg-prijmeni').value;
+        const mesto = document.getElementById('reg-mesto').value;
+
+        try {
+            const { data: authData, error: authError } = await supabaseClient.auth.signUp({ email, password: heslo });
+            if (authError) throw authError;
+            const { error: dbError } = await supabaseClient.from('fakturacni_udaje').insert([{
+                user_id: authData.user.id, jmeno, prijmeni, firma, ulice, mesto, psc, telefon, email
+            }]);
+            if (dbError) throw dbError;
+            alert('Registrace proběhla úspěšně!');
+            closeModals();
+        } catch (err) { alert('Chyba při registraci: ' + err.message); }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (user) updateUserProfileNav(user);
+    });
+</script>
 </body>
 </html>
