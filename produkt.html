@@ -1108,35 +1108,6 @@
             }
         }
 
-        function addPdpToCart() {
-            if (!currentPdpProduct) return;
-            const existing = cart.find(i => i.id === currentPdpProduct.id);
-            if (existing) {
-                existing.quantity += pdpQty;
-            } else {
-                cart.push({
-                    id: currentPdpProduct.id,
-                    name: currentPdpProduct.name,
-                    price: currentPdpProduct.price,
-                    image: currentPdpProduct.images[0] || './logo.jpeg',
-                    quantity: pdpQty
-                });
-            }
-            saveAndRenderCart();
-            triggerCartDropdownAnimation();
-
-            const btn = document.getElementById('pdp-add-btn');
-            if (btn) {
-                const origHTML = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Přidáno do košíku</span>';
-                btn.classList.replace('bg-[#00E5FF]', 'bg-emerald-400');
-                setTimeout(() => {
-                    btn.innerHTML = origHTML;
-                    btn.classList.replace('bg-emerald-400', 'bg-[#00E5FF]');
-                }, 1500);
-            }
-        }
-
         function updateQuantity(id, change) {
             const item = cart.find(i => i.id === id);
             if (!item) return;
