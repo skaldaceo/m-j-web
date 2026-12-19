@@ -655,21 +655,26 @@
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Odesílám požadavek...';
 
-                try {
-                    const { error } = await supabaseClient
-                        .from('returns')
-                        .insert([{
-                            ra_code: raCode,
-                            order_id: currentMatchedOrder.id,
-                            order_short_id: shortOrderId,
-                            customer_name: currentMatchedOrder.customer_name || null,
-                            customer_email: authenticatedUserEmail,
-                            selected_products: selectedProducts,
-                            return_method: returnMethod,
-                            return_reason: returnReason,
-                            reason_desc: reasonDesc,
-                            items_list: itemsList
-                        }]);
+               try {
+                // Získání přihlášeného uživatele pro RLS v Supabase
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                const currentUserId = user ? user.id : null;
+
+                const { error } = await supabaseClient
+                    .from('returns')
+                    .insert([{
+                        user_id: currentUserId,
+                        ra_code: raCode,
+                        order_id: currentMatchedOrder.id,
+                        order_short_id: shortOrderId,
+                        customer_name: currentMatchedOrder.customer_name || null,
+                        customer_email: authenticatedUserEmail,
+                        selected_products: selectedProducts,
+                        return_method: returnMethod,
+                        return_reason: returnReason,
+                        reason_desc: reasonDesc,
+                        items_list: itemsList
+                    }]);
 
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Odeslat formulář';
