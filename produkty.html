@@ -1801,7 +1801,15 @@
             let paymentPrice = paymentMethod === 'cod' ? 49 : 0;
             const totalPrice = subtotal - discountAmount + shippingPrice + paymentPrice;
 
+            // Získání přihlášeného uživatele pro RLS v Supabase
+            let currentUserId = null;
+            if (typeof supabaseClient !== 'undefined') {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                currentUserId = user ? user.id : null;
+            }
+
             const orderData = {
+                user_id: currentUserId,
                 customer_name: customerName,
                 customer_email: customerEmail,
                 customer_phone: customerPhone,
