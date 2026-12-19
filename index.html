@@ -1505,6 +1505,19 @@ async function nextCheckoutStep() {
         currentStep = 2;
         updateStepUI();
     } else if (currentStep === 2) {
+                // Kontrola vybrané pobočky Zásilkovny před přechodem na fakturační údaje
+                const shippingEl = document.querySelector('input[name="shipping"]:checked') || document.querySelector('input[name="doprava"]:checked');
+                const shippingVal = (shippingEl?.value || window.selectedShipping || '').toLowerCase();
+                const isPacketa = shippingVal.includes('zasilkovna') || shippingVal.includes('zbox') || shippingVal.includes('vydejni') || shippingVal.includes('packeta');
+
+                const packetaPoint = window.selectedPacketaPoint || (typeof selectedPacketaPoint !== 'undefined' ? selectedPacketaPoint : null);
+                const pointId = packetaPoint?.id || document.getElementById('packeta-point-id')?.value?.trim() || document.getElementById('zasilkovna-id')?.value?.trim();
+
+                if (isPacketa && !pointId) {
+                    alert('Nejprve prosím vyberte výdejní místo nebo Z-BOX Zásilkovny.');
+                    return;
+                }
+
                 currentStep = 3;
                 updateStepUI();
                 if (typeof predvyplnitFakturacniUdaje === 'function') predvyplnitFakturacniUdaje();
