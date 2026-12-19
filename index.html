@@ -2066,15 +2066,22 @@ async function handleFinalOrderSubmit() {
                            <p class="text-gray-400 text-sm">Vaše objednávka byla úspěšně přijata. Číslo objednávky: <b class="text-white">${orderNumber}</b>.</p>
                         </div>
 
-                        <!-- Popisek pro platbu -->
-                        <p class="text-xs text-gray-300 max-w-xs mx-auto leading-relaxed">
-                            Prosím uhraďte tuto částku, abychom mohli co nejrychleji zpracovat Vaši objednávku.
-                        </p>
+                       ${paymentMethod === 'cod' ? `
+    <!-- Potvrzení pro dobírku -->
+    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center">
+        <p class="text-emerald-400 font-semibold text-sm">Objednávka bude zaplacena na dobírku při převzetí.</p>
+    </div>
+` : `
+    <!-- Popisek pro platbu -->
+    <p class="text-xs text-gray-300 max-w-xs mx-auto leading-relaxed">
+        Prosím uhraďte tuto částku, abychom mohli co nejrychleji zpracovat Vaši objednávku.
+    </p>
 
-                        <!-- QR kód -->
-                        <div class="bg-white p-3 inline-block rounded-2xl shadow-lg border border-gray-700">
-                            <img src="${qrImageUrl}" alt="QR Platba" class="w-40 h-40 mx-auto object-contain">
-                        </div>
+    <!-- QR kód -->
+    <div class="bg-white p-3 inline-block rounded-2xl shadow-lg border border-gray-700">
+        <img src="${qrImageUrl}" alt="QR Platba" class="w-40 h-40 mx-auto object-contain">
+    </div>
+`}
 
                         <!-- Celková částka -->
                         <div class="text-cyan-400 font-extrabold text-lg pt-1">
