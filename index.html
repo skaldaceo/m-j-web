@@ -1505,10 +1505,10 @@ async function nextCheckoutStep() {
         currentStep = 2;
         updateStepUI();
     } else if (currentStep === 2) {
-        currentStep = 3;
-        updateStepUI();
-       if (typeof predvyplnitFakturacniUdaje === 'function') predvyplnitFakturacniUdaje();
-   } else if (currentStep === 3) {
+                currentStep = 3;
+                updateStepUI();
+                if (typeof predvyplnitFakturacniUdaje === 'function') predvyplnitFakturacniUdaje();
+            } else if (currentStep === 3) {
         // --- ZAČÁTEK VALIDACE 3. KROKU ---
         const email = document.getElementById('checkout-email')?.value.trim();
         const name = document.getElementById('checkout-name')?.value.trim();
