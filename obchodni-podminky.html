@@ -559,9 +559,10 @@
             .single();
             
         if (nameEl) {
-            const fullName = data ? `${data.jmeno || ''} ${data.prijmeni || ''}`.trim() : '';
-            nameEl.textContent = fullName || 'Zákazník';
-        }
+                const dbName = data ? `${data.jmeno || ''} ${data.prijmeni || ''}`.trim() : '';
+                const googleName = user.user_metadata?.full_name || user.user_metadata?.name || '';
+                nameEl.textContent = dbName || googleName || 'Zákazník';
+            }
     }
 
     async function handleProfileClick() {
