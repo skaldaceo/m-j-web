@@ -1987,7 +1987,7 @@ async function handleFinalOrderSubmit() {
     let paymentPrice = (paymentMethod === 'cod') ? 49 : 0;
     const totalPrice = subtotal - discountAmount + shippingPrice + paymentPrice;
 
-    // Získání přihlášeného uživatele pro RLS v Supabase
+           // Získání přihlášeného uživatele pro RLS v Supabase
             let currentUserId = null;
             if (typeof supabaseClient !== 'undefined') {
                 const { data: { user } } = await supabaseClient.auth.getUser();
@@ -1999,23 +1999,18 @@ async function handleFinalOrderSubmit() {
                 user_id: currentUserId,
                 customer_name: customerName,
                 customer_email: customerEmail,
-                // ... zbytek tvých polí zůstává beze změny
-    // Objekt pro Supabase
-    const orderData = {
-        customer_name: customerName,
-        customer_email: customerEmail,
-        customer_phone: customerPhone,
-        delivery_address: deliveryAddress,
-        is_company: isCompany,
-        company_name: companyName,
-        company_ico: companyIco,
-        shipping_method: shippingMethod,
-        zasilkovna_point: typeof selectedZasilkovnaPoint !== 'undefined' ? selectedZasilkovnaPoint : null,
-        payment_method: paymentMethod,
-        total_price: totalPrice,
-        cart_items: cart,
-        status: 'nová'
-    };
+                customer_phone: customerPhone,
+                delivery_address: deliveryAddress,
+                is_company: isCompany,
+                company_name: companyName,
+                company_ico: companyIco,
+                shipping_method: shippingMethod,
+                zasilkovna_point: typeof selectedZasilkovnaPoint !== 'undefined' ? selectedZasilkovnaPoint : null,
+                payment_method: paymentMethod,
+                total_price: totalPrice,
+                cart_items: cart,
+                status: 'nová'
+            };
 
     try {
         const dbClient = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
