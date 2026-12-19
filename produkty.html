@@ -1035,8 +1035,8 @@
                 if (data && data.jmeno) {
                     profileTextEl.innerText = data.jmeno;
                 } else {
-                    profileTextEl.innerText = 'Můj účet';
-                }
+                    const googleFirstName = (user.user_metadata?.full_name || user.user_metadata?.name || '').split(' ')[0];
+            profileTextEl.innerText = googleFirstName || 'Můj účet';
             } else {
                 profileTextEl.innerText = 'Profil';
             }
@@ -1054,12 +1054,10 @@
                 .single();
                 
             if (nameEl) {
-                if (data) {
-                    const fullName = `${data.jmeno || ''} ${data.prijmeni || ''}`.trim();
-                    nameEl.textContent = fullName || 'Zákazník';
-                } else {
-                    nameEl.textContent = 'Zákazník';
-                }
+                const dbName = data ? `${data.jmeno || ''} ${data.prijmeni || ''}`.trim() : '';
+                const googleName = user.user_metadata?.full_name || user.user_metadata?.name || '';
+                nameEl.textContent = dbName || googleName || 'Zákazník';
+            }
             }
         }
 
