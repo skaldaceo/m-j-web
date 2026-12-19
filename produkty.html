@@ -1033,14 +1033,15 @@
                     .single();
 
                 if (data && data.jmeno) {
-                    profileTextEl.innerText = data.jmeno;
-                } else {
-                    const googleFirstName = (user.user_metadata?.full_name || user.user_metadata?.name || '').split(' ')[0];
-            profileTextEl.innerText = googleFirstName || 'Můj účet';
+                profileTextEl.innerText = data.jmeno;
             } else {
-                profileTextEl.innerText = 'Profil';
+                const googleFirstName = (user.user_metadata?.full_name || user.user_metadata?.name || '').split(' ')[0];
+                profileTextEl.innerText = googleFirstName || 'Můj účet';
             }
+        } else {
+            profileTextEl.innerText = 'Profil';
         }
+    }
 
         async function loadUserProfileDropdown(user) {
             const emailEl = document.getElementById('profile-dropdown-email');
